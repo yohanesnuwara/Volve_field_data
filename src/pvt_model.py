@@ -14,7 +14,8 @@
   5. Black-oil tables for resim at the model's reservoir temperature, through the two-stage separator of the
      F-4 report (35 bar / 35 C, then 1 atm / 15 C): saturated (p, Rs, Bo, mu_o), gas (p, Bg, mu_g), co, c_mu.
      Oil viscosity, co and c_mu come from 19 SR's own measurements where they exist (LBC cannot follow its
-     viscosity curve). A 19 A table is written as an option for a second PVT region (east block, deep).
+     viscosity curve). A 19 A table is written as an option for a second PVT region (east block, deep): the same
+     EOS with only the C1-heavy interaction refitted so it honours 19 A's lab bubble point.
 
 The F-4 MDT oil is from the Heather sand (a separate, overpressured compartment) and mud-contaminated, so it is not
 used for the fluid; only its separator conditions are. Nothing is taken from Volve's own simulation model.
@@ -32,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 import yaml
-from scipy.optimize import least_squares
+from scipy.optimize import brentq, least_squares
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
@@ -334,11 +335,30 @@ def fit(form):
     fl, z = tuned(base_sr, x)
     sr = predict(fl, z, SR)
     vcm, vc_mult, mu_fit = tune_viscosity(fl, z, SR)
-    fa, za = tuned(build(A, form), x)
+    base_a = build(A, form)
+    fa, za = tuned(base_a, x)
     a = predict(fa, za, A)
+    # 19 A region option: honour its own lab bubble point by refitting only the C1-heavy interaction (case_inputs.yaml
+    # pvt_region_option); every other parameter stays as tuned on 19 SR
+    t_a = A["temperature"] + 273.15
+
+    def pb_miss(cp_a):
+        xx = x.copy()
+        xx[PARAMS.index("kij_c1_A")] = cp_a
+        fr, zr = tuned(base_a, xx)
+        return fr.bubble_point(zr, t_a) - A["cme"]["pb"]
+    xr, ar, far, zar = None, None, None, None
+    if form == FORM:                                    # the region option is built with the base EOS only
+        i = PARAMS.index("kij_c1_A")
+        lo, hi = (BOUNDS[0][i], x[i]) if a["pb"] > A["cme"]["pb"] else (x[i], BOUNDS[1][i])
+        xr = x.copy()
+        xr[i] = brentq(pb_miss, lo, hi)
+        far, zar = tuned(base_a, xr)
+        ar = predict(far, zar, A)
     k = len(PRIOR_SD) - PRIOR_SD.count(None)
     return dict(form=form, fl=fl, z=z, x=x, rms=float(np.sqrt(np.mean(fit_.fun[:-k] ** 2))), r0=r0, sr=sr, a=a,
-                vcm=vcm, vc_mult=vc_mult, mu_fit=mu_fit, fa=fa, za=za, ordered=order_check(fl))
+                vcm=vcm, vc_mult=vc_mult, mu_fit=mu_fit, fa=fa, za=za, ordered=order_check(fl),
+                x_19a=xr, a_region=ar, fa_region=far, za_region=zar)
 
 
 def report(f):
@@ -419,8 +439,13 @@ def main():
     print(f"  graded fluid at {h_res:.0f} m: Pb {bo_g['pb']:.1f}, Rsi {bo_g['rsi']:.1f}, Bob {bo_g['bob']:.3f}")
     # option for a second PVT region (east block, deep): the 19 A fluid through the same tuned EOS, at its own T
     t_a = A["temperature"]
-    bo_a = ex.black_oil(f["fa"], f["za"], t_a, pres, STAGES, mu_vc_mult=vc_mult, p_under=A["reservoir_pressure_initial"])
-    bo_a["mu_o"], f030 = scaled_to_030(bo_a, f["fa"], f["za"], vc_mult)
+    ar = f["a_region"]
+    print(f"  19 A region: C1-heavy CP A {x[PARAMS.index('kij_c1_A')]:.4f} -> {f['x_19a'][PARAMS.index('kij_c1_A')]:.4f} "
+          f"for its lab Pb: Pb {ar['pb']:.1f} (lab {A['cme']['pb']}), GOR {ar['flash']['gor']:.1f} "
+          f"(lab {A['single_flash']['gor']}), Bo {ar['bo_pb']:.4f} (lab {A['single_flash']['bo_pb']})")
+    fa, za = f["fa_region"], f["za_region"]
+    bo_a = ex.black_oil(fa, za, t_a, pres, STAGES, mu_vc_mult=vc_mult, p_under=A["reservoir_pressure_initial"])
+    bo_a["mu_o"], f030 = scaled_to_030(bo_a, fa, za, vc_mult)
     print(f"  19 A viscosity: LBC x {f030:.3f} to match the report 030 recombined-sample data")
     print(f"  19 A fluid (region option) at {t_a:.0f} C: Pb {bo_a['pb']:.1f}, Rsi {bo_a['rsi']:.1f}, "
           f"Bob {bo_a['bob']:.3f}, mu_ob {bo_a['mu_o'][0]:.3f}; checks {table_checks(bo_a)}")
@@ -431,10 +456,11 @@ def main():
 
     hdr = "# {} black-oil table, {} EOS tuned to 15/9-19 SR DST 1, {:.1f} C, separator {} (src/pvt_model.py)"
     write_oil(out / "pvt_oil.csv", bo, hdr.format("19 SR (base)", FORM.upper(), t_res, STAGES))
-    write_oil(out / "pvt_oil_19a.csv", bo_a, hdr.format("19 A (region option)", FORM.upper(), t_a, STAGES))
+    write_oil(out / "pvt_oil_19a.csv", bo_a, hdr.format("19 A (region option)", FORM.upper(), t_a, STAGES)
+              .replace("tuned to 15/9-19 SR DST 1", "tuned to 15/9-19 SR DST 1, C1-heavy BIP refitted to 19 A's lab Pb"))
     np.savetxt(out / "pvt_gas.csv", gas_table(fl, z, bo["pb"], t_res, vc_mult), fmt="%.6g", delimiter=",",
                header="p,bg,mug", comments="")
-    np.savetxt(out / "pvt_gas_19a.csv", gas_table(f["fa"], f["za"], bo_a["pb"], t_a, vc_mult), fmt="%.6g",
+    np.savetxt(out / "pvt_gas_19a.csv", gas_table(fa, za, bo_a["pb"], t_a, vc_mult), fmt="%.6g",
                delimiter=",", header="p,bg,mug", comments="")
     with open(out / "eos_components.csv", "w") as fh:
         fh.write(f"# {FORM.upper()} EOS, tuned to 15/9-19 SR DST 1 (src/pvt_model.py); shift c at 15 C in m3/kmol, "
@@ -464,7 +490,8 @@ def main():
         srk_check=dict(tuning=dict(zip(PARAMS, map(float, fits["srk"]["x"]))), data_rms=fits["srk"]["rms"],
                        fit_19sr=res_row(fits["srk"]["sr"]), blind_19a=res_row(fits["srk"]["a"]),
                        table=dict(pb=bs["pb"], rsi=bs["rsi"], bob=bs["bob"], mu_ob=float(bs["mu_o"][0]))),
-        region_19a=dict(temperature_c=t_a, pb=bo_a["pb"], rsi=bo_a["rsi"], bob=bo_a["bob"], mu_scale_to_030=f030,
+        region_19a=dict(kij_c1_A=float(f["x_19a"][PARAMS.index("kij_c1_A")]), fit_19a=res_row(ar),
+                        temperature_c=t_a, pb=bo_a["pb"], rsi=bo_a["rsi"], bob=bo_a["bob"], mu_scale_to_030=f030,
                         mu_ob=float(bo_a["mu_o"][0]), co=bo_a["co"], cmu=bo_a["cmu"],
                         sto_density=bo_a["sto_density"], gas_density_std=bo_a["gas_density_std"]),
         grading=dict(grad, pb_at_19a_depth=pb_at_a),

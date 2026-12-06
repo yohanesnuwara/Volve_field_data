@@ -78,6 +78,18 @@ oil_show_min_run:
     wells whose Hugin is water with stray low-SW samples (19 BT2, F-1, F-1 A, F-11 T2: 0-4 % of their net
     samples) give no seed, and the oil wells keep 95-100 % of their oil samples.
 
+heather_sand:
+  value: excluded
+  status: data
+  source: >-
+    "Heather Fm. Sand VOLVE" (between Heather Fm. Sand VOLVE Top and Hugin Fm. VOLVE Top in Well_picks_Volve_v1.dat)
+    is left out of the grid, which spans the Hugin only. CPI check (net = PHIF >= 0.10 and VSH <= 0.5, oil = net with
+    SW < 0.5): F-4 27.3 m gross, 15.1 m net, 3.4 m oil in thin streaks, net SW 0.79, KLOGH median 11 mD (Volve
+    Well_logs/05.PETROPHYSICAL INTERPRETATION/15_9-F-4 OUTPUT DLIS); 19 A 0.2 m, 19 BT2 0.5 m, F-11 B 0.3 m, F-12
+    0.5 m oil; 19 SR, F-1 A, F-1 B, F-5, F-11 A, F-11 T2 none (F-14's CPI has no SW). The F-4 MDT oil sample
+    (3245.5 m MD) sits in one of the F-4 streaks, which read 0.9 bar above the virgin Hugin line while the Hugin 4 m
+    below was 13 bar depleted (discrepancy_analysis/pvt/README.md §6.1): a separate, thin compartment.
+
 # ---------------------------------------------------------------- step 1: properties
 perm_floor:
   value: 0.01
@@ -114,7 +126,12 @@ pvt_separator:
   status: data
   source: >-
     Two-stage separator test specified by StatoilHydro for the F-4 fluid (ResLab 70-00286, 2008, PDF p29). No
-    platform process data found in the Volve data village (searched: dataset guide, production, PI sensor data).
+    platform separator data in the Volve data village: the PI sensordata folders are Sleipner T / Sleipner B / Gudrun /
+    Gina Krog tags from 2019-2021 (no 33-PI-310* Volve test-separator tag in a full walk); volve-to-osdu.pdf only names
+    the Volve tags; the production workbook has no separator columns. The PUD (2005) design process (41 bara / ~73 C,
+    then 1.2 bara) gives Rsi 151-161 and Bob +2-4 % for the same oil: a history-match sensitivity, linked to a lower-Pb
+    oil (discrepancy_analysis/pvt/README.md, top callout). F-12's first four weeks (GOR 144.6, above Pb) match this
+    base to 0.3 %.
 reservoir_temperature:
   value: from_dst_gradient
   unit: degC
@@ -158,6 +175,22 @@ pvt_region_option:
   value: none
   status: choice
   source: >-
-    Base: one PVT region with the 19 SR fluid. output_data/pvt/pvt_oil_19a.csv (Pb 246 by the blind EOS against
-    lab 235.5, Rsi 103, viscosity scaled to the report 030 data) is kept as a history-match option for the deep east
-    block. Gravity explains only 12 of the 38 bar Pb difference between 19 SR and 19 A.
+    Base: one PVT region with the 19 SR fluid. output_data/pvt/pvt_oil_19a.csv is kept as a history-match option for
+    the deep east block. It honours 19 A's lab bubble point (235.5 bar, report 027): the blind EOS gave 246.3, so only
+    the C1-heavy interaction (Chueh-Prausnitz A 0.067 -> 0.035) is refitted for this region, everything else as tuned
+    on 19 SR. Result: Pb 235.5, GOR 114.1 (lab 111.8), Bo at Pb 1.391 (lab 1.388), CME misfit 0.17 % above Pb and
+    0.32 % below (blind 0.32 / 0.98 %). Removing recombination gas instead was tested and fits worse (GOR 107.1, Bo
+    1.370). Table: Rsi 103, Bob 1.348, viscosity scaled to the report 030 data. Gravity explains only 12 of the 38 bar
+    Pb difference between 19 SR and 19 A.
+
+# ---------------------------------------------------------------- step 4: initial conditions (src/build_resim_case.py)
+initial_pressure:
+  value: {datum_tvdss: 3060.0, pressure: 340.0}
+  unit: "{m TVDSS, bara}"
+  status: data
+  source: >-
+    Volve PUD (Plan for utbygging og drift, Feb 2005; Reports/Volve PUD .pdf p21): initial reservoir pressure 340 bar
+    at 3060 m TVDSS. Check: with the oil gradient of the F-4 Hugin MDT points (0.062 bar/m, 2933-3000 m;
+    input_data/dynamic/f4_mdt_2008.csv) it gives 328.25 bar at the 19 SR DST 1 depth against the measured 328.0
+    (1993). The F-4 Hugin MDT values (27 Feb 2008) are not used as initial: they read ~13 bar below this line, after
+    F-12's first oil (12 Feb 2008). Replaces the F-4 MDT datum used before (discrepancy_analysis/pvt/README.md §6.1).

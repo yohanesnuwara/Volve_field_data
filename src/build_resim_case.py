@@ -17,7 +17,8 @@ Inputs (nothing is taken from the 2013 Eclipse model's properties or tables)
                 co 1.5e-4 1/bar (CME, 235-452 bar); oil viscosity from 15/9-F-4 MDT sample (ResLab report
                 70-00286, 2008): 0.606 cP at its Pb, viscosibility from its undersaturated points
     SCAL        input_data/dynamic/relperm_15_9-19S.csv (3 unsteady-state water-oil tests, 15/9-19 S core)
-    pressure    input_data/dynamic/f4_mdt_2008.csv: 15/9-F-4 MDT, 27 Feb 2008, two weeks after first oil
+    pressure    initial: Volve PUD (2005) p21, 340 bar at 3060 m TVDSS (case_inputs.yaml initial_pressure); the
+                15/9-F-4 MDT (input_data/dynamic/f4_mdt_2008.csv, 27 Feb 2008, ~13 bar depleted) is a QC only
     contact     15/9-19 A CPI water saturation (1997, before production): transition 3100-3125 m TVDSS
 
 Coarsening: 2 x 2 columns, the 63 layers grouped into NGROUP zones by an optimal split of the layer
@@ -54,6 +55,7 @@ sys.path.insert(0, str(RESIM))
 from resim import pvt as rp  # noqa: E402
 
 CASE = vg.SIM_DIR / "resim_volve"
+CAT = ["#257de0", "#f47230", "#008a17"]       # categorical colours for the SCAL cores (fixed order)
 DYN = vg.ROOT / "input_data" / "dynamic"
 PROD_XLSX = vg.ROOT / "input_data" / "Volve production data.xlsx"
 NGROUP = 10
@@ -301,7 +303,7 @@ def locator(g, act):
 
 
 def completions(g, c, act, ui, uj):
-    paths, perfs = pm.trajectories(), read_perforations()
+    paths, perfs = vg.trajectories(), read_perforations()
     find = locator(g, act)
     out, notes = {}, {}
     for w, spec in WELLS.items():
@@ -529,7 +531,8 @@ def main():
 
     mdt = [ln.split(",") for ln in (DYN / "f4_mdt_2008.csv").read_text().splitlines()[2:]]
     mdt = [(float(r[3]), float(r[4])) for r in mdt if r[1] == "Hugin"]
-    zd, pd_ = mdt[0]
+    ip = vg.case_inputs()["initial_pressure"]
+    zd, pd_ = ip["datum_tvdss"], ip["pressure"]
 
     cfg = build_config(NX, NY, NZ, DX, DY, swc, S, water, api, comp, zd, pd_)
     (CASE / "config.yaml").write_text(cfg)
@@ -572,7 +575,7 @@ def build_config(NX, NY, NZ, DX, DY, swc, S, water, api, comp, zd, pd_):
     w("  active: {file: active.txt}")
     w("  regions: {file: regions.txt}")
     w("  faults: {file: faults.csv, multiplier: 1.0}\n")
-    w("initial:                     # 15/9-F-4 MDT, 27 Feb 2008; free water level from the 15/9-19 A logs")
+    w("initial:                     # Volve PUD (2005) p21 initial pressure; free water level from the 15/9-19 A logs")
     w("  datum_depth: %.1f\n  datum_pressure: %.2f\n  owc: %.1f\n" % (zd, pd_, OWC))
     w("aquifer:\n  type: fetkovich\n  location: bottom\n  min_depth: %.0f\n  pv_ratio: 5\n"
       "  compressibility: 1.0e-4\n  productivity_index: 50\n" % (OWC - 20))
@@ -642,13 +645,15 @@ def fig_qc(c, d, g, act, top, comp, mdt, oil, scal, S, swc, path):
     a.set_title(f"{NGROUP} layer groups (grey lines)", pad=28)
     a = ax[1, 0]
     z, p = np.array(mdt).T
-    a.plot(p, z, "o", color="#257de0")
+    a.plot(p, z, "o", color="#257de0", label="F-4 MDT, 27 Feb 2008 (depleted)")
+    ip = vg.case_inputs()["initial_pressure"]
+    a.plot([ip["pressure"]], [ip["datum_tvdss"]], "s", color="#f47230", ms=8, label="initial datum (PUD 2005 p21)")
     a.invert_yaxis()
     a.axhline(OWC, color="#008a17", ls="--", label=f"FWL {OWC:.0f} m (15/9-19 A logs)")
     a.set_xlabel("pressure (bar)")
     a.set_ylabel("m TVDSS")
     a.legend(fontsize=8)
-    a.set_title("15/9-F-4 MDT, Feb 2008 (Hugin)")
+    a.set_title("Hugin pressure: initial datum and F-4 MDT")
     a = ax[1, 1]
     a.plot(oil[:, 0], oil[:, 1], color="#257de0", label="Rs (Sm3/Sm3)")
     a.set_xlabel("pressure (bar)")
@@ -664,8 +669,8 @@ def fig_qc(c, d, g, act, top, comp, mdt, oil, scal, S, swc, path):
     for n, s in enumerate(sorted(scal)):
         rr = [dict(zip(hdr, r)) for r in rows[1:] if r[0] == s]
         sw = np.array([float(r["sw"]) for r in rr])
-        a.plot(sw, [float(r["krw"]) for r in rr], "o", ms=3, color=pm.CAT[n], label=f"core {s} krw / kro")
-        a.plot(sw, [float(r["kro"]) for r in rr], "^", ms=3, color=pm.CAT[n])
+        a.plot(sw, [float(r["krw"]) for r in rr], "o", ms=3, color=CAT[n], label=f"core {s} krw / kro")
+        a.plot(sw, [float(r["kro"]) for r in rr], "^", ms=3, color=CAT[n])
     sw = np.linspace(swc, 1 - S["sorw"], 50)
     sn = (sw - swc) / (1 - swc - S["sorw"])
     a.plot(sw, S["krw_max"] * sn ** S["nw"], color="#2b2b2b", label="model krw")

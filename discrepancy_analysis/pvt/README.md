@@ -9,8 +9,42 @@
 **Contents:**
 - Sections 1–5: the first comparison.
 - Section 6: answers to the five follow-up questions, with one figure each.
-- Section 7: what to do from our side.
-- Section 8: the change log of this analysis.
+- Section 7: what to do from our side, and what was done.
+- Section 8: Whitson's report decks: where the 245 bar comes from.
+- Section 9: the change log of this analysis.
+
+> **⚠ Main open PVT question: the platform separator conditions**
+>
+> The separator process turns reservoir oil into the stock-tank oil and gas that the production data count. Our
+> table uses the F-4 lab test (35 bar / 35 °C, then 1 atm / 15 °C), because no Volve data give the platform's own
+> separator conditions. The PUD (2005) design process is 41 bara at about 73 °C, then 1.2 bara.
+>
+> | Base 19 SR oil, 107.7 °C | Pb | Rsi | Bo at Pb | STOIIP |
+> |---|---|---|---|---|
+> | F-4 lab test (our base) | 274.9 | 144.2 | 1.459 | – |
+> | PUD process, 2nd stage 40 °C | 274.9 | 150.9 (+4.7 %) | 1.484 (+1.8 %) | −1.7 % |
+> | PUD process, 2nd stage 60 °C | 274.9 | 156.3 (+8.4 %) | 1.505 (+3.2 %) | −3.1 % |
+> | PUD process, 2nd stage 75 °C | 274.9 | 160.5 (+11.3 %) | 1.522 (+4.4 %) | −4.2 % |
+>
+> F-12's first four weeks (13 Feb – 9 Mar 2008, gauge 282–303 bar, above Pb) produced a GOR of **144.6**. That
+> agrees with our base to 0.3 %, and is 4–11 % below what the same oil gives through the PUD process.
+>
+> **Is it important for the simulation?** It does not block the base case. It is one of the history-match
+> uncertainties to carry.
+> - **What it changes:** the simulated GOR, by 5–11 %, which the history match compares directly with the data.
+>   STOIIP moves by only 2–4 %, smaller than the geological uncertainty.
+> - **The pitfall:** the separator and the bubble point are coupled. The observed 144.6 fits two different
+>   pictures equally well:
+>   1. the F-4 test process with the 19 SR oil (Pb ≈ 275 bar);
+>   2. the PUD process with a leaner oil (Pb ≈ 255–266 bar, §6.4).
+>   GOR alone cannot tell them apart. Fixed wrongly, the history match would push the error into the bubble point,
+>   the fluid regions or the gas relative permeability.
+> - **How it gets settled:**
+>   - No Volve separator measurements exist in the data village (searched, §7.1). It cannot be settled from data.
+>   - Keep the F-4 test as the base. Carry the PUD process, together with the matching lower-Pb oil, as one
+>     linked sensitivity.
+>   - Let the pressure history decide: from 2008 the gauges read 225–270 bar, between the two bubble points.
+>     With Pb 275, free gas forms near the wells and the GOR rises. With Pb about 260, it mostly does not.
 
 **Reproduce:**
 - `uv run discrepancy_analysis/pvt/compare_pvt.py` writes `results/pvt_comparison.png` and `results/comparison.json`.
@@ -223,6 +257,19 @@ Findings:
     215.4).
   - The two bottles were taken at the same point in the same run, yet their measured GOR differs by 8 Sm³/Sm³.
     After correction for mud, the lab gives 126.5 and 137.6.
+- **What this does *not* show: that "an 8-component model achieves the same result".**
+  - The 8-component model above is **Whitson's own lumped model**, not ours. It loses 2.8 bar against their
+    72-component parent, so it does *not* reproduce the parent exactly.
+  - **Our model has 15 components:** N2, CO2, C1–C6 as defined components, and five C7+ pseudo-components
+    (C7–C9, C10–C13, C14–C19, C20–C29, C30+). It was characterised from the 19 SR composition, which stops at C20+.
+  - The two models describe **different oils** (19 SR Hugin against decontaminated F-4 Heather), so their results
+    are not meant to agree.
+  - A fair statement:
+    - Our 15-component EOS, tuned with five parameters, fits its own sample (19 SR): Pb 273.7 against 273.8, and
+      the CME, DL and flash data at a weighted rms of 1.84 measurement tolerances.
+    - It predicts the 19 A oil blind to 4.6 % on Pb and 2 % on GOR.
+    - Whitson's 72-component model reproduces both contaminated F-4 bottles' Pb to 0.3 bar.
+    - Each model fits its own data. Neither result shows that fewer components are better.
 - **Possible later improvement (optional):** a resim regression test that the bisection Pb equals a direct
   saturation solve. It is not needed for our model.
 - These detailed-model numbers were used only to explain the engine check. Nothing changed in our engine or
@@ -341,36 +388,122 @@ F-4 (Whitson):
   matters little for flow and is the smallest of the five differences.
 - We already use the lab curve, so nothing changes on our side.
 
-## 7. What to do from our side
+## 7. What to do from our side, and what was done
 
-All of these use Volve data only. None takes a number from Whitson.
+All of these use Volve data only. None takes a number from Whitson. Status as of 2026-12-06.
 
-1. **Pin down the separator process (the largest remaining PVT uncertainty, about ±8 % on Rsi and Bo).**
-   - Our table uses the F-4 report's two-stage test. The PUD's platform design (40 barg, then 0.2 barg with
-     heating) would give 151–161 instead of 144.
-   - Next: search the Volve PI sensor data (`PI System Manager Sleipner/sensordata`, about 2,000 tag folders,
-     not yet searched) for the Volve separator pressures and temperatures.
-   - Until then, keep the F-4 test as the base and carry the PUD process as a sensitivity.
-   - In the history match (step 7), use F-12's first four weeks (GOR 144.6, pressure above Pb) as the check.
-2. **Initial pressure for step 4.**
-   - Use the PUD's 340 bar at 3,060 m TVDSS with the F-4 Hugin oil gradient, 0.062 bar/m. This reproduces the
-     1993 19 SR DST (328.0 bar at 2,870 m) to 0.25 bar.
-   - Do not take initial pressure from the F-4 Hugin MDT values: they were already 13 bar depleted.
-3. **Fluid regions.**
-   - The PUD describes two fluid systems (19 SR and 19 A). Every producer since 2008 has started at a GOR of
-     143–159.
-   - No producer has shown the 19 A oil, which would give about 103 through the two-stage separator.
-   - Keep 19 SR as the base, and test the 19 A region option in the history match.
-   - If we use it, its table should honour the 19 A lab bubble point (235.5 bar). Our EOS predicts 246.3 bar
-     for it blind.
-4. **Heather sand.**
-   - It is outside our grid (Hugin only).
-   - Check the CPI logs for oil pay in the "Heather Fm. Sand VOLVE" and estimate its volume.
-   - Its separate pressure and low mobility suggest it adds little, but the decision should be recorded.
-5. **Engine.** No fix is needed. Optionally, add the bisection-against-direct-solve regression test (§6.2).
+1. **Separator process. Searched; no Volve data. Carried as a sensitivity.** See the callout at the top.
+   - The four installation folders under `PI System Manager Sleipner/sensordata` hold Sleipner T, Sleipner B,
+     Gudrun and Gina Krog tags, 2019–2021, after Volve shut down (Sep 2016). None is Volve.
+   - `PI System Manager Sleipner/volve-to-osdu.pdf` *names* Volve tags: test separator 33-PI-3101 / 33-TI-3107,
+     oil export 34-PI-3010 / 34-TI-3013, gas export 38-PI-3012. Their values are not in the data village.
+     A full walk of the sensordata tree finds no `33-PI-310*` tag.
+   - The production workbook has no separator columns. The only other file with "separator" in its name is the
+     19 SR DST report (a well-test separator, not the platform).
+   - Decision:
+     - The F-4 lab test stays the base (`case_inputs.yaml` pvt_separator).
+     - The PUD process, paired with a lower-Pb oil, is the linked sensitivity for the history match.
+     - F-12's first four weeks (GOR 144.6) is the check.
+2. **Initial pressure. Done.**
+   - `case_inputs.yaml` initial_pressure: 340 bar at 3,060 m TVDSS (PUD p21).
+   - `src/build_resim_case.py` now uses it for the case datum and the rock reference pressure, instead of the
+     depleted F-4 Hugin MDT. The MDT stays in the build QC plot as a check.
+   - The case was rebuilt: `config.yaml` has datum 3,060 m / 340 bar.
+   - The rebuild needed two repairs of breakage left over from step 1, both in the builder:
+     - `pm.trajectories` became `common.trajectories`;
+     - a local palette replaces `pm.CAT`.
+   - The builder still uses its old placeholder PVT. Switching it to `output_data/pvt` is step 6.
+3. **Fluid regions. Done: the 19 A option now honours its lab Pb.**
+   - Base: one region with 19 SR oil, unchanged; `pvt_oil.csv` and `pvt_gas.csv` are byte-identical.
+   - `pvt_oil_19a.csv` and `pvt_gas_19a.csv`: only the C1–heavy interaction (Chueh-Prausnitz A 0.067 → 0.035) is
+     refitted for that region. Everything else stays as tuned on 19 SR.
+
+     | 19 A | Pb | GOR, 1 stage | Bo at Pb | CME misfit above / below Pb |
+     |---|---|---|---|---|
+     | lab (report 027) | 235.5 | 111.8 | 1.388 | |
+     | blind EOS (before) | 246.3 | 114.1 | 1.3885 | 0.32 % / 0.98 % |
+     | **region fit (now)** | **235.5** | 114.1 | 1.3906 | **0.17 % / 0.32 %** |
+     | alternative tested: remove recombination gas | 235.5 | 107.1 | 1.370 | 0.23 % / 1.90 % |
+
+   - Removing gas fits worse on GOR and Bo, so the interaction refit was kept.
+   - The region table: Rsi 103.1, Bob 1.348.
+   - It is a history-match option for the deep east block (`case_inputs.yaml` pvt_region_option).
+4. **Heather sand. Done: excluded, with the evidence recorded** (`case_inputs.yaml` heather_sand).
+
+   | Well | Heather sand gross (m MD) | Net | Oil (SW < 0.5) | Mean SW in net |
+   |---|---|---|---|---|
+   | F-4 (Volve CPI DLIS) | 27.3 | 15.1 | **3.4**, thin streaks; the MDT sample point is one | 0.79 |
+   | 19 A | 24.5 | 8.5 | 0.2 | 0.87 |
+   | 19 BT2 | 41.8 | 23.6 | 0.5 | 0.91 |
+   | F-11 B (high angle) | 72.1 | 12.3 | 0.3 | 0.74 |
+   | F-12 | 9.0 | 0.9 | 0.5 | 0.53 |
+   | F-5 (Volve CPI DLIS) | 44.1 | 12.8 | 0 | 1.00 |
+   | 19 SR, F-1 A, F-1 B, F-11 A, F-11 T2 | 1–16 | 0–3.9 | 0 | 0.98–1.00 |
+
+   - F-14's CPI has no SW curve.
+   - Oil in the Heather sand is a few metres of streaks at F-4, and a sub-metre trace elsewhere. Together with
+     its separate pressure (§6.1), it stays out of the Hugin model.
+5. **Engine.** No fix is needed. The bisection-against-direct-solve regression test remains optional (§6.2).
 6. **Viscosity.** Keep the lab curve and lab viscosibility. Nothing changes.
 
-## 8. Change log of this analysis
+## 8. Whitson's report decks: where the 245 bar comes from
+
+Source: the six PDFs the user put in `tmp/`, read one by one. Read only for comparison; nothing feeds back into
+`src/` or our inputs.
+
+| File | What it is |
+|---|---|
+| `99-Volve-Fluid-Model-Development.pdf` | Full deck, 23 Jan 2025, 109 slides. Holds everything below. |
+| `1730795223087.pdf` | 4 Nov 2024, part on method overview (a subset of the full deck) |
+| `1730801025256.pdf` | 4 Nov 2024, part on C7+ specific-gravity modelling (subset) |
+| `842555165-...-Part-5-....pdf` | 4 Nov 2024, part on oil-based-mud decontamination (subset) |
+| `1031363570-...-Part-8-....pdf` and `1732871362481.pdf` | The same file twice: EOS tuning (subset) |
+| `1732872172084.pdf` | 4 Nov 2024, part on phase envelopes (subset) |
+
+Most slides are images; numbers read off plots are approximate (marked ≈).
+
+**Two different Whitson studies.**
+1. **The GitHub repository** (`Volve-Fluid-Model-Development/`) is a *single-sample* demonstration: F-4 bottle
+   6103-MA, validated on 4720-EA (its README). Its black-oil table, Pb 245 bar, comes from that one oil.
+2. **The report deck** is a *multi-sample* study. Slide 17 lists 15 samples from three wells:
+   - 15/9-19 A: 50249-SEP (recombined) and others, with CCE, viscosity, swelling tests and slim tube;
+   - 15/9-19 SR: TS-61-04 and TS-29-06 (bottom-hole), A-14629+TS-55-08 (recombined), with CCE, DLE,
+     separator test and a TBP crude assay;
+   - 15/9-F-4: 6103-MA and 4720-EA.
+   - One detailed PR79 EOS (72 components) was tuned to all of them together (slides 55–73).
+
+**What their multi-sample model gives** (slides 66–67, 75–80):
+- 19 SR (TS-29-06): measured Pb ≈ 273 bar, matched.
+- 19 A (50249-SEP): measured Pb ≈ 235 bar, matched. Their example black-oil table (slides 100–104) uses this
+  sample at 106 °C, and the table's bubble point is 232.24 bar.
+- F-4 6103-MA, decontaminated, at 107 °C:
+  - ≈ 245 bar with the BIPs-only model ("Predictive EOS Parameters", stored as Primary, slide 89);
+  - ≈ 230 bar with the BIPs + Pc model ("Adjusted Critical Pressure").
+  - The lab measured only the contaminated oil: 213 bar.
+
+**Why 245 bar.**
+- No slide gives a field-wide bubble point or argues for 245.
+- 245 is simply the decontaminated F-4 oil run through their Primary model. It is the repository's demo sample,
+  not a choice made for the Hugin.
+- It depends on the tuning choice: the alternative tuning gives about 230, a spread of about 15 bar. The 19 SR
+  and 19 A values do not move between tunings, because they are measured.
+- **Whitson's own full model agrees with ours on the Hugin oils: about 273 bar for 19 SR and about 235 bar for 19 A.**
+  The 275-versus-245 gap is a sample choice, not an EOS disagreement.
+
+**Other points from the deck.**
+- Initial pressure: every case uses 332.8 bar, the F-4 Heather-sand MDT value (slides 75–80, 100). Our virgin
+  line (§6.1) gives about 332 bar at the same depth. The difference is small, but their deck has no Hugin source.
+- Separator: their example table uses 35 bara / 35 °C, then 1.0135 bara / 15.6 °C, labelled *"from PVT
+  experiment (6103-EA)"*. That is the F-4 report's two-stage test, the same process as our base table.
+- Mud fraction: 12.05 and 13.12 mass % for 6103-EA and 4720-EA, against the lab's 12.5 and 13.5 (slide 42).
+- Viscosity: their LBC fits the 6103-MA and TS-29-06 viscosity data (slide 84).
+
+**Pointers to Volve data we have not used yet** (to be found and read in Volve ourselves, not from the deck):
+- 15/9-19 A swelling tests and slim tube on 50249-SEP (gas EOR experiments);
+- TBP crude assays: A-15392 (19 SR) and 50257 (19 A);
+- 19 SR recombined sample A-14629+TS-55-08 and bottom-hole sample TS-61-04.
+
+## 9. Change log of this analysis
 
 - **2026-12-06, first comparison:** §1–5.
 - **2026-12-06, follow-up (§6–7):**
@@ -381,3 +514,14 @@ All of these use Volve data only. None takes a number from Whitson.
     separator assumption: ours is within 1 % through the F-4 test and 4–11 % high through the PUD design process.
   - F-4 corrected composition and the 4720-EA results added to `input_data/pvt_lab/volve_pvt_lab.yaml`, from the
     Volve report. `src/pvt_model.py` does not use them, so our PVT outputs are unchanged.
+- **2026-12-06, Whitson report decks (§8):** read the six PDFs in `tmp/`. The 245 bar is the repository's
+  single-sample demo (decontaminated F-4 oil, Primary tuning). Whitson's own multi-sample model reproduces the
+  measured Hugin bubble points (about 273 bar for 19 SR, about 235 bar for 19 A). Nothing changes on our side.
+- **2026-12-06, actions of §7:**
+  - Separator callout added at the top.
+  - §6.2 clarified: the 8-component model is Whitson's lump; ours has 15 components.
+  - PI and production data searched: no Volve separator data.
+  - Initial pressure from the PUD wired into the builder.
+  - 19 A region refitted to its lab Pb.
+  - Heather sand checked in the CPI logs and excluded.
+  - The base PVT tables are unchanged.
