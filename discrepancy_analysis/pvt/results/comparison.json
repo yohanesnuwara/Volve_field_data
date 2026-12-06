@@ -1,0 +1,129 @@
+{
+ "sources": {
+  "theirs": "WhitsonAS/Volve-Fluid-Model-Development @ ref: refs/heads/main",
+  "ours": "output_data/pvt (src/pvt_model.py)"
+ },
+ "engine_check": {
+  "pb": {
+   "theirs": 245.05,
+   "our_engine": 242.2166252256493,
+   "diff_pct": -1.1562435316673003
+  },
+  "rsi": {
+   "theirs": 127.62,
+   "our_engine": 126.82029378862575,
+   "diff_pct": -0.6266307877873856
+  },
+  "bo_pb": {
+   "theirs": 1.395855116693,
+   "our_engine": 1.3951460586623217,
+   "diff_pct": -0.05079739452890086
+  },
+  "mu_pb": {
+   "theirs": 0.5493454003126,
+   "our_engine": 0.5423061893361099,
+   "diff_pct": -1.2813816175551107
+  },
+  "sto_density": {
+   "theirs": 880.783,
+   "our_engine": 880.587299380321,
+   "diff_pct": -0.022218936977547177
+  },
+  "gas_density": {
+   "theirs": 1.08315,
+   "our_engine": 1.0819213046562677,
+   "diff_pct": -0.11343722879862961
+  }
+ },
+ "rsi_matrix": {
+  "Whitson fluid (F-4)": {
+   "one_stage": 126.82029378862575,
+   "two_stage": 117.6110410320184
+  },
+  "our fluid (19 SR)": {
+   "one_stage": 155.14111215565254,
+   "two_stage": 144.1737885286515
+  }
+ },
+ "headline": {
+  "theirs": {
+   "sample": "15/9-F-4 MDT 6103-MA, 2928.7 m TVD, Heather Fm (report Table 2.1.1), 12.5 % OBM",
+   "temperature_c": 107.0,
+   "separator": [
+    [
+     1.01325,
+     15.56
+    ]
+   ],
+   "p_init": 332.8,
+   "pb": 245.05,
+   "rsi": 127.62,
+   "bob": 1.395855116693,
+   "mu_ob": 0.5493454003126,
+   "co": 0.00019765892237864666,
+   "cmu": 0.0018577270813428285,
+   "sto_density": 880.783,
+   "gas_density": 1.08315,
+   "eos": "PR79, 8 components, LBC P4 tuned"
+  },
+  "ours": {
+   "sample": "15/9-19 SR DST 1, 2861-2878 m TVDSS, Hugin Fm",
+   "temperature_c": 107.70582185050937,
+   "separator": [
+    [
+     35.0,
+     35.0
+    ],
+    [
+     1.01325,
+     15.0
+    ]
+   ],
+   "p_init": 328.0,
+   "pb": 274.9064327768267,
+   "rsi": 144.1737885286515,
+   "bob": 1.4586804049492372,
+   "mu_ob": 0.5369575831993999,
+   "co": 0.00019125595061371818,
+   "cmu": 0.001214470088153205,
+   "sto_density": 869.761708251326,
+   "gas_density": 0.9919617737002219,
+   "eos": "PR78, 15 components; oil viscosity from the lab curve"
+  }
+ },
+ "depth_check": {
+  "theirs_rsvd_at": {
+   "sr": 131.5416224605926,
+   "a": 123.19600109377899,
+   "a_note": "their RSVD ends at 3000 m; value at that depth (19 A is at 3076 m)"
+  },
+  "ours_1stage_at": {
+   "sr": 155.14594261821202,
+   "a": 140.09332306033585,
+   "f4": 150.5077830899074
+  },
+  "lab_1stage": {
+   "sr": 159.1,
+   "a": 111.8,
+   "f4_corrected": 126.5
+  },
+  "slope_per_m": {
+   "theirs": -0.06468076405588338,
+   "ours": -0.07645286114619987
+  }
+ },
+ "field": {
+  "first_month": "2008-02-15",
+  "gor_2008_2009_median": 142.7863745675639,
+  "gor_2008_2009_p10_p90": [
+   138.33219694583198,
+   149.34517171654048
+  ],
+  "gas_injected_2008_2009": 0.0
+ },
+ "viscosibility_lab": {
+  "f4_lab": 0.0013200840484262728,
+  "sr_lab": 0.001214470088153205,
+  "note": "F-4: its own lab curve, Pb 213.1 to 332.8 bar (contaminated fluid)"
+ }
+}

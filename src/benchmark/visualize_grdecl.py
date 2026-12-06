@@ -11,7 +11,7 @@ Note: these are the input properties *before* the deck's EDIT/MULTIPLY/EQUALS mo
 By default only cells with ACTNUM=1 and PORO>0 are drawn: ~170k active cells (edge strips)
 have PORO=0, and the deck's MINPV 50 makes the simulator drop them. --all-active keeps them.
 
-Outputs (PNG) go to output_data/reservoir_model/:
+Outputs (PNG) go to output_data/benchmark/:
     3d_porosity.png, 3d_permx.png, 3d_cutaway_porosity.png 3-D views (pyvista, off-screen)
     map_top_structure.png                                  top-reservoir depth + faults + wells
     map_properties.png                                     column-averaged PORO / PERMX maps

@@ -50,3 +50,114 @@ grid_azimuth:
   source: >-
     The j axis of the grid follows the length-weighted mean strike of the 2014 Hugin Top fault polygons
     (input_data/horizons/2014_Volve_Hugin_Top.dat), so most faults run along cell faces.
+net_phif_min:
+  value: 0.10
+  unit: v/v
+  status: data
+  source: >-
+    Net sand = PHIF >= 0.10 and VSH <= 0.5, the cutoff behind the CPI SAND_FLAG curve (it reproduces the
+    flag on 97-99.9 % of samples in the F-wells; input_data/ppinterp).
+net_vsh_max:
+  value: 0.5
+  unit: v/v
+  status: data
+  source: As net_phif_min.
+oil_show_sw_max:
+  value: 0.5
+  unit: v/v
+  status: choice
+  source: >-
+    A net-sand CPI sample with SW below this counts as an oil show. Model columns holding oil shows, or the
+    perforations of wells that produced oil (Volve production data.xlsx), seed the model extent.
+oil_show_min_run:
+  value: 2.0
+  unit: m MD
+  status: choice
+  source: >-
+    Oil shows count only in continuous runs at least this long. Checked on the CPI logs: with 2 m, the
+    wells whose Hugin is water with stray low-SW samples (19 BT2, F-1, F-1 A, F-11 T2: 0-4 % of their net
+    samples) give no seed, and the oil wells keep 95-100 % of their oil samples.
+
+# ---------------------------------------------------------------- step 1: properties
+perm_floor:
+  value: 0.01
+  unit: mD
+  status: choice
+  source: KLOGH values below this are set to it before taking log10.
+perm_backtransform:
+  value: lognormal_mean
+  status: choice
+  source: >-
+    Permeability is kriged as log10 K. 10^estimate is the median of each cell's distribution; the cell's
+    expected K is 10^(estimate + 0.5 ln(10) sigma^2), sigma = kriging SD of log10 K. The expectation is
+    used, so the field keeps the high-permeability streaks the logs show between wells (the median alone
+    put the field mean ~19x below the logs' arithmetic mean). Cells with log data keep their own value.
+swirr_well:
+  value: 15_9-19_A_CPI.las
+  status: data
+  source: >-
+    The only CPI with an SWIRR curve (input_data/ppinterp). SWL = a + b log10 K is fitted to its net-sand
+    samples and applied to the kriged K.
+
+# ---------------------------------------------------------------- step 2: PVT (src/pvt_model.py)
+pvt_sample:
+  value: 19SR_DST1
+  status: data
+  source: >-
+    15/9-19 SR DST 1 (Hugin, 2861-2878 m TVDSS; input_data/pvt_lab/volve_pvt_lab.yaml): the only Hugin sample with a
+    differential liberation, viscosity and a composition to C20+. Its flash GOR (159) and separator Rs (~144) match the
+    produced GOR of 140-160 Sm3/Sm3 from first oil (Volve_production_data.csv); 15/9-19 A DST 2A (GOR 112, 200 m
+    deeper, east block) is the blind test. The F-4 MDT oil is from the Heather sand, a separate compartment.
+pvt_separator:
+  value: [[35.0, 35.0], [1.01325, 15.0]]
+  unit: "[bar, degC] per stage"
+  status: data
+  source: >-
+    Two-stage separator test specified by StatoilHydro for the F-4 fluid (ResLab 70-00286, 2008, PDF p29). No
+    platform process data found in the Volve data village (searched: dataset guide, production, PI sensor data).
+reservoir_temperature:
+  value: from_dst_gradient
+  unit: degC
+  status: data
+  source: >-
+    Linear between the Hugin DSTs, 106 C at 2870 m (19 SR) and 110 C at 3076 m (19 A), evaluated at the HCPV-weighted
+    mean depth of the static model's oil column (src/pvt_model.py writes it to output_data/pvt/pvt_summary.json).
+    Replaces the 110 C assumed earlier.
+pvt_eos:
+  value: pr78
+  status: choice
+  source: >-
+    No Volve report names an equation of state (the 1993, 1998 and 2008 PVT reports give measurements only).
+    Peng-Robinson 1978 chosen as the usual start for a North Sea black oil (better liquid volumes than SRK before
+    volume shift). SRK tuned the same way gives the same table (Pb 275.0 against 274.9, Rsi 144.3 against 144.2,
+    Bob 1.460 against 1.459) and a worse fit and blind test, so the choice does not drive the model.
+pvt_tuning:
+  value: {params: [tc_mult, pc_mult, w_mult, kij_c1_A, dshift], tuned: C7+, prior_sd: [0.03, 0.03, 0.06]}
+  status: choice
+  source: >-
+    One multiplier each on Tc, Pc, omega of all C7+ pseudo-components (keeps their order with molar mass), the
+    Chueh-Prausnitz A of the C1-heavy BIPs, and a temperature-dependent volume shift; regressed on 19 SR's Pb, CME,
+    DL (Bod, Rsd, oil density), single flash and residual oil, with a soft penalty toward 1 on the multipliers.
+    Values and fit in output_data/pvt/pvt_summary.json.
+pvt_oil_viscosity:
+  value: lab_curve
+  status: data
+  source: >-
+    19 SR rolling-ball viscosity (Prolab 93.104 PDF p12, 106 C), read at the same p / Pb, times the LBC temperature
+    ratio to the model temperature (0.982). The LBC correlation cannot follow this curve (7 % low at Pb). Replaces
+    the F-4 (Heather) viscosity used before.
+pvt_undersaturated:
+  value: {co: 1.91e-4, cmu: 1.21e-3}
+  unit: 1/bar
+  status: data
+  source: >-
+    19 SR CME relative volumes and viscosities between Pb (273.8) and the initial pressure (328 bar), log-linear fit.
+    The EOS gives co 1.94e-4 (agrees); LBC gives c_mu 1.72e-3 (too steep, not used). Replaces co 1.5e-4 (19 A)
+    and the F-4 viscosibility used before.
+pvt_region_option:
+  value: none
+  status: choice
+  source: >-
+    Base: one PVT region with the 19 SR fluid. output_data/pvt/pvt_oil_19a.csv (Pb 246 by the blind EOS against
+    lab 235.5, Rsi 103, viscosity scaled to the report 030 data) is kept as a history-match option for the deep east
+    block. Gravity explains only 12 of the 38 bar Pb difference between 19 SR and 19 A.

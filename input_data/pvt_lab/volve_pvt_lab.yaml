@@ -1,0 +1,160 @@
+# Volve PVT laboratory data, transcribed from the scanned / text reports in input_data/pvt_reports
+# (downloaded from the Volve data village, Well_logs/14.DIV. REPORTS). Page numbers are the PDF pages.
+# Pressures bar absolute, temperatures degC, standard conditions 15 degC and 1.01325 bar.
+# Nothing here is taken from Volve's own simulation models.
+
+samples:
+  19SR_DST1:
+    report: "15-9-19SR_ 002_DST_1_PVT_analysis_bottom_hole_and_separator_samples_Volve.pdf (Prolab 93.104, 1993)"
+    well: 15/9-19 SR
+    formation: Hugin
+    interval_md: [4316.0, 4338.0]            # PDF p4, sampling data; m MD RKB
+    interval_tvdss: [2861.2, 2878.1]         # from the 15/9-19 SR trajectory (common.trajectories)
+    bottle: TS-29-06 (BHS 2, chosen by the lab for the analyses; BHS 1 Pb 273.2, BHS 2 273.8)   # PDF p3
+    reservoir_pressure: 328.0                # PDF p4, "data supplied by DDB PE"
+    temperature: 106.0                       # PDF p4
+    composition:                             # PDF p8, reservoir fluid to C20+ (mol %, mol wt, density g/cm3 at 15 C)
+      #  name   mol%     mw      sg
+      - [N2,    0.461,  28.01,  null]
+      - [CO2,   4.951,  44.01,  null]
+      - [C1,   43.504,  16.04,  null]
+      - [C2,    6.136,  30.07,  null]
+      - [C3,    5.259,  44.10,  null]
+      - [iC4,   0.687,  58.12,  null]
+      - [nC4,   2.648,  58.12,  null]
+      - [iC5,   0.923,  72.15,  null]
+      - [nC5,   1.514,  72.15,  null]
+      - [C6,    2.097,  84.65,  0.669]
+      - [C7,    3.290,  91.45,  0.742]
+      - [C8,    3.241, 105.48,  0.759]
+      - [C9,    2.393, 119.68,  0.776]
+      - [C10,   1.605, 132.34,  0.792]
+      - [C11,   1.715, 143.40,  0.793]
+      - [C12,   1.742, 155.90,  0.810]
+      - [C13,   1.510, 170.40,  0.821]
+      - [C14,   1.336, 183.10,  0.831]
+      - [C15,   1.221, 195.30,  0.839]
+      - [C16,   1.052, 208.60,  0.849]
+      - [C17,   1.056, 223.00,  0.852]
+      - [C18,   0.975, 239.30,  0.855]
+      - [C19,   0.880, 252.30,  0.863]
+      - [C20+,  9.806, 505.90,  0.957]
+    single_flash:                            # PDF p6, single flash of reservoir fluid to ambient conditions
+      gor: 159.1                             # Sm3/Sm3 STO
+      bo_pb: 1.505                           # m3 bubble-point liquid / Sm3 STO
+      density_pb: 0.701                      # g/cm3
+      sto_density: 0.883                     # g/cm3 at 15 C
+      gas_gravity: 0.885
+      sto_mw: 240.5
+    cme:                                     # PDF p5, constant mass expansion at 106 C; V/Vb
+      pb: 273.8
+      p:    [398.3, 382.7, 362.5, 341.9, 322.7, 302.5, 282.2, 273.8, 265.8, 255.0, 236.7, 210.6, 175.5, 135.8, 98.8, 69.7]
+      vrel: [0.9776, 0.9803, 0.9836, 0.9871, 0.9906, 0.9944, 0.9984, 1.0000, 1.0068, 1.0169, 1.0375, 1.0771, 1.1577, 1.3201, 1.6237, 2.1350]
+    dl:                                      # PDF p9, differential vaporization at 106 C (residual oil at 15 C)
+      p:     [273.8, 255.0, 230.8, 200.8, 160.7, 120.7, 81.7, 51.6, 25.2, 1.0]
+      bod:   [1.557, 1.525, 1.483, 1.438, 1.381, 1.329, 1.278, 1.240, 1.201, 1.080]
+      rsd:   [169.0, 156.4, 140.5, 122.6, 99.8, 78.7, 58.6, 43.2, 28.7, 0.0]
+      bg:    [null, 4.68e-3, 5.13e-3, 5.78e-3, 7.24e-3, 9.76e-3, 1.48e-2, 2.40e-2, 5.12e-2, null]
+      oil_density: [0.698, 0.705, 0.715, 0.725, 0.740, 0.754, 0.768, 0.780, 0.791, 0.823]
+      gas_z: [null, 0.897, 0.891, 0.872, 0.874, 0.885, 0.907, 0.930, 0.970, null]
+      gas_viscosity: [null, 0.0251, 0.0233, 0.0213, 0.0186, 0.0165, 0.0149, 0.0138, 0.0127, null]   # Lee et al. estimate
+      residual_oil_density: 0.889            # g/cm3 at 15 C
+    viscosity:                               # PDF p12, rolling-ball viscosity of reservoir fluid at 106 C, cP
+      p:  [360.0, 340.0, 320.0, 300.0, 280.0, 273.8, 240.0, 220.0, 200.0, 170.0, 130.0, 91.0, 50.0, 21.0, 1.0]
+      mu: [0.604, 0.593, 0.578, 0.565, 0.551, 0.547, 0.555, 0.597, 0.638, 0.708, 0.829, 1.007, 1.229, 1.467, 2.306]
+
+  19A_DST2A:
+    report: "15-9-19A_027_DST_2A_PVT_analysis_of_single_phase_sample_Volve.pdf (Oilphase STAT550B, 1998)"
+    well: 15/9-19 A
+    formation: Hugin
+    interval_md: [3885.5, 3888.5]            # PDF p6
+    interval_tvdss: [3074.9, 3077.5]         # PDF p6 (m TVD MSL; the trajectory gives 3070.7-3073.4)
+    reservoir_pressure: 322.0                # PDF p6, typed; hand-written beside it: "336.5 bar (initial)"
+    reservoir_pressure_initial: 336.5        # PDF p6 and p9 hand notes; report 030 PDF p6 gives 340 bar
+    temperature: 110.0                       # PDF p5 / p14 (lab); PDF p6 gives 111 C static
+    composition:                             # PDF p12, mathematically recombined reservoir fluid (mol %)
+      - [N2,    0.47,  28.01,  null]
+      - [CO2,   1.62,  44.01,  null]
+      - [C1,   40.12,  16.04,  null]
+      - [C2,    5.87,  30.07,  null]
+      - [C3,    5.47,  44.10,  null]
+      - [iC4,   0.78,  58.12,  null]
+      - [nC4,   2.85,  58.12,  null]
+      - [iC5,   1.07,  72.15,  null]
+      - [nC5,   1.67,  72.15,  null]
+      - [C6,    2.27,  84.3,   null]
+      - [C7,    3.44,  90.9,   null]
+      - [C8,    3.13, 105.7,   null]
+      - [C9,    2.30, 119.2,   null]
+      - [C10+, 28.94, 335.0,  0.932]         # PDF p9: C10+ MW 335, density 932 kg/m3
+    single_flash:                            # PDF p9: 351.5 bar, 110 C to atmosphere and 28 C
+      gor: 111.8
+      bo_pb: 1.388
+      density_pb: 0.7334
+      sto_density: 0.9005
+      gas_gravity: 0.856
+      sto_mw: 257
+      flash_temperature: 28.0
+    cme:                                     # PDF p14, constant mass expansion at 110 C
+      pb: 235.5
+      p:    [451.6, 351.6, 325.8, 300.8, 273.6, 250.8, 235.5, 224.8, 203.9, 175.2, 150.0, 125.4, 102.3, 82.3, 68.8, 59.2, 52.1]
+      vrel: [0.9683, 0.9817, 0.9854, 0.9893, 0.9936, 0.9974, 1.0000, 1.0110, 1.0374, 1.0903, 1.1598, 1.2650, 1.4200, 1.6395, 1.8699, 2.0984, 2.3300]
+    recombined_030:                          # 15-9-19A_030 ... core_flooding_study (Oilphase STAT617, 1998)
+      note: separator oil + gas from DST 2A recombined to an equilibrium pressure of 226.5 bar with surplus gas (PDF p5)
+      test_separator: {pressure: 15.3, temperature: 34.9, gor: [89.6, 90.9], gas_gravity: 0.738}   # PDF p6
+      reservoir_pressure: 340.0              # PDF p6, static bottom hole
+      saturation_pressure: 226.5
+      single_flash: {gor: 113.9, bo_304_6: 1.377, sto_density: 0.9046, gas_gravity: 0.883}   # PDF p20
+      viscosity:                             # PDF p27, at 110 C, cP
+        p:  [400.0, 375.0, 351.0, 326.0, 300.0, 280.0, 255.0, 230.0]
+        mu: [0.955, 0.921, 0.898, 0.869, 0.841, 0.812, 0.787, 0.756]
+
+  F4_MDT:
+    report: "PVT_ANALYSIS_REPORT_1.PDF (ResLab 70-00286, May 2008)"
+    well: 15/9-F-4
+    formation: Heather                       # PDF p8: sampled at 3245.5 m MD / 2928.7 m TVD MSL, Heather Fm sand
+    note: >-
+      Not the Hugin: the sample is from the Heather sand ("Heather Fm. Sand VOLVE", top 3222.0 m MD) 3.8 m above
+      the Hugin top (3249.3 m MD). The F-4 MDT run of 27 Feb 2008 (input_data/dynamic/f4_mdt_2008.csv), 15 days
+      after F-12's first oil, reads this sand at 332.8 bar, about the virgin pressure, and the Hugin 4 m deeper at
+      318.7 bar, about 13 bar depleted: the sand was not in pressure communication with the producing Hugin.
+      The measured CME, viscosity and separator test are on bottle 6103-MA with 12.5 wt % oil-based-mud filtrate
+      in the stock-tank oil (PDF p3).
+    temperature: 107.0
+    reservoir_pressure: 332.8
+    cme_pb: 213.1                            # PDF p25 (contaminated fluid)
+    viscosity_pb: 0.606                      # PDF p27
+    sample_tvdss: 2928.7                     # PDF p8, Table 2.1.1
+    viscosity:                               # PDF p27, Table 4.5.1, 107 C, cP (contaminated fluid, Pb 213.1)
+      p:  [400.0, 374.0, 350.4, 332.8, 325.3, 300.3, 277.2, 251.0, 226.0, 213.1, 175.8, 140.0, 75.0, 34.0, 1.0]
+      mu: [0.768, 0.744, 0.724, 0.709, 0.703, 0.682, 0.661, 0.639, 0.616, 0.606, 0.652, 0.711, 0.869, 1.033, 1.987]
+    single_flash_corrected: {gor: 126.5, sto_density: 0.8798, gas_gravity: 0.879}   # PDF p21, corrected for filtrate
+    flash_temperature_corrected: 22.4        # PDF p21: flash from 107 C / 351.5 bar to 22.4 C and atm
+    sto_mw_corrected: 241.1                  # PDF p21
+    single_flash_measured: {gor: 109.8, sto_density: 0.8725, gas_gravity: 0.879}     # PDF p12, Table 4.1.2
+    composition_corrected:                   # PDF p22, Table 4.3.6, recombined reservoir fluid, corrected for filtrate
+      #  name   mol%     mw      sg            (neopentane 0.002 added to iC5; C10+ MW and density of the STO's C10+)
+      - [N2,    0.410,  28.02,  null]
+      - [CO2,   3.798,  44.01,  null]
+      - [C1,   39.901,  16.04,  null]
+      - [C2,    6.070,  30.07,  null]
+      - [C3,    5.447,  44.09,  null]
+      - [iC4,   0.771,  58.12,  null]
+      - [nC4,   2.815,  58.12,  null]
+      - [iC5,   1.052,  72.15,  null]
+      - [nC5,   1.696,  72.15,  null]
+      - [C6,    2.341,  84.6,   0.668]
+      - [C7,    3.587,  91.7,   0.736]
+      - [C8,    3.427, 106.7,   0.7568]
+      - [C9,    2.590, 121.0,   0.7697]
+      - [C10+, 26.097, 323.0,   0.914]
+    sample_4720EA:                           # second oil bottle, same depth and run: QC only (PDF p12)
+      cme_pb: 215.4
+      single_flash_measured: {gor: 117.9, sto_density: 0.8726}
+      single_flash_corrected: {gor: 137.6, sto_density: 0.8808}   # 13.5 wt % filtrate in STO
+    separator_test:                        # PDF p29, two-stage separator test, bottle 6103-MA
+      stages: [[35.0, 35.0], [1.01325, 15.0]]        # [bar, degC]; specified by StatoilHydro
+      gor: 104.9
+      bo_pb: 1.362
+      sto_density: 0.8689
+      gas_gravity: [0.713, 1.105]

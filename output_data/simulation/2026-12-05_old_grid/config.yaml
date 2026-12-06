@@ -1,0 +1,250 @@
+# Volve, Hugin Fm: resim case written by src/build_resim_case.py (do not edit; rerun the builder)
+name: Volve (rebuilt 2014-horizon grid, log-derived properties)
+units: metric
+reservoir_fluid: oil
+start_date: 2008-01-31
+
+rock:
+  compressibility: 5.00e-05        # 1/bar, assumed
+  ref_pressure: 318.7
+
+pvt:
+  source: tables               # 15/9-19 A DST 2A sample; viscosity from the 15/9-F-4 MDT sample
+  oil_table: pvt_oil.csv
+  gas_table: pvt_gas.csv
+  pb: 235.5
+  co: 1.50e-04
+  cmu: 1.311e-03
+  surface_density: {oil: 900.5, gas: 1.047, water: 1025.0}
+  water: {bw: 1.0408, cw: 4.35e-05, muw: 0.365, ref_pressure: 300}   # McCain, 3.5 wt% NaCl assumed
+
+relperm:                     # Corey fitted to the 15/9-19 S core tests; swc = SWL of the log model
+  swc: 0.271
+  sorw: 0.171
+  krw_max: 0.673
+  kro_max: 1.0
+  nw: 2.78
+  now: 3.14
+  sorg: 0.10
+  sgc: 0.05
+  krg_max: 0.8
+  ng: 2.0
+  nog: 2.0       # gas curves assumed (no gas SCAL)
+  pcow_max: 0.0
+  pcog_max: 0.0
+
+grid:
+  nx: 36
+  ny: 33
+  nz: 10
+  dx: [147.5, 147.5, 147.5, 147.5, 140.7, 139.4, 148.0, 143.7, 148.1, 148.0, 146.8, 150.3, 151.8, 154.5, 142.8, 143.6, 150.4, 145.0, 144.6, 141.6, 141.5, 144.8, 145.1, 145.3, 144.5, 144.7, 149.5, 149.8, 153.4, 158.0, 154.6, 151.3, 155.7, 151.6, 147.5, 147.5]
+  dy: [142.9, 142.9, 142.9, 142.9, 142.9, 142.9, 133.3, 121.7, 125.2, 132.7, 137.3, 136.6, 136.5, 140.1, 145.4, 144.4, 146.5, 147.2, 142.3, 141.1, 148.2, 145.6, 153.0, 156.8, 161.6, 151.8, 142.9, 142.9, 142.9, 142.9, 142.9, 142.9, 142.9]
+  dz: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+  thickness: {file: thickness.txt}
+  layer_fractions: {file: layer_fractions.txt}
+  top: 2800
+  structure: {type: file, file: top.txt}
+  porosity: {file: poro.txt}
+  ntg: {file: ntg.txt}
+  permx: {file: permx.txt}
+  permz: {file: permz.txt}
+  perm_multiplier: 1.0
+  poro_multiplier: 1.0
+  trans_multipliers: {x: 1.0, y: 1.0, z: 1.0}
+  active: {file: active.txt}
+  regions: {file: regions.txt}
+  faults: {file: faults.csv, multiplier: 1.0}
+
+initial:                     # 15/9-F-4 MDT, 27 Feb 2008; free water level from the 15/9-19 A logs
+  datum_depth: 2932.8
+  datum_pressure: 318.74
+  owc: 3120.0
+
+aquifer:
+  type: fetkovich
+  location: bottom
+  min_depth: 3100
+  pv_ratio: 5
+  compressibility: 1.0e-4
+  productivity_index: 50
+
+wells:
+  - name: F-1 C
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 23, j: 21, k: 1, dir: x, length: 13.0}
+      - {i: 19, j: 17, k: 2, dir: y, length: 28.0}
+      - {i: 21, j: 19, k: 2, dir: y, length: 24.5}
+      - {i: 23, j: 20, k: 2, dir: x, length: 47.0}
+      - {i: 21, j: 19, k: 3, dir: y, length: 59.5}
+      - {i: 23, j: 20, k: 3, dir: x, length: 45.0}
+      - {i: 20, j: 17, k: 4, dir: y, length: 2.0}
+      - {i: 20, j: 18, k: 4, dir: y, length: 10.0}
+      - {i: 21, j: 19, k: 4, dir: y, length: 59.0}
+      - {i: 23, j: 20, k: 4, dir: x, length: 44.0}
+      - {i: 20, j: 17, k: 5, dir: y, length: 43.0}
+      - {i: 20, j: 18, k: 5, dir: y, length: 58.5}
+      - {i: 21, j: 18, k: 5, dir: y, length: 20.0}
+      - {i: 21, j: 19, k: 5, dir: y, length: 28.0}
+      - {i: 20, j: 18, k: 6, dir: y, length: 25.5}
+      - {i: 21, j: 19, k: 6, dir: y, length: 13.0}
+      - {i: 22, j: 19, k: 6, dir: x, length: 2.5}
+      - {i: 20, j: 18, k: 7, dir: y, length: 74.0}
+      - {i: 21, j: 19, k: 7, dir: y, length: 19.0}
+      - {i: 22, j: 19, k: 7, dir: x, length: 14.0}
+      - {i: 22, j: 20, k: 7, dir: x, length: 92.5}
+      - {i: 22, j: 20, k: 8, dir: x, length: 100.0}
+      - {i: 22, j: 20, k: 9, dir: x, length: 3.5}
+  - name: F-11
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 28, j: 13, k: 1, dir: x, length: 10.5}
+      - {i: 29, j: 13, k: 1, dir: x, length: 12.0}
+      - {i: 26, j: 13, k: 2, dir: x, length: 24.0}
+      - {i: 27, j: 13, k: 2, dir: x, length: 12.0}
+      - {i: 29, j: 13, k: 2, dir: x, length: 12.0}
+  - name: F-12
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 20, j: 13, k: 2, dir: x, length: 16.5}
+      - {i: 20, j: 13, k: 4, dir: x, length: 14.5}
+      - {i: 20, j: 13, k: 5, dir: x, length: 5.5}
+      - {i: 20, j: 12, k: 7, dir: x, length: 2.0}
+      - {i: 20, j: 13, k: 7, dir: x, length: 9.5}
+      - {i: 20, j: 12, k: 9, dir: x, length: 7.0}
+      - {i: 20, j: 12, k: 10, dir: x, length: 21.5}
+      - {i: 21, j: 12, k: 10, dir: x, length: 11.5}
+  - name: F-14
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 22, j: 16, k: 1, dir: x, length: 1.0}
+      - {i: 22, j: 16, k: 2, dir: x, length: 6.5}
+      - {i: 22, j: 16, k: 3, dir: x, length: 4.0}
+      - {i: 22, j: 16, k: 4, dir: x, length: 5.0}
+      - {i: 22, j: 16, k: 5, dir: x, length: 14.5}
+      - {i: 22, j: 16, k: 6, dir: x, length: 2.5}
+      - {i: 22, j: 16, k: 7, dir: x, length: 13.0}
+      - {i: 24, j: 17, k: 7, dir: x, length: 3.0}
+      - {i: 24, j: 17, k: 8, dir: x, length: 16.0}
+      - {i: 24, j: 17, k: 9, dir: x, length: 5.5}
+      - {i: 24, j: 17, k: 10, dir: x, length: 4.0}
+  - name: F-15 D
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 25, j: 17, k: 1, dir: x, length: 27.0}
+      - {i: 26, j: 17, k: 1, dir: x, length: 54.0}
+      - {i: 27, j: 17, k: 1, dir: x, length: 23.0}
+      - {i: 23, j: 18, k: 1, dir: x, length: 2.0}
+      - {i: 24, j: 18, k: 1, dir: x, length: 2.5}
+      - {i: 25, j: 18, k: 1, dir: x, length: 27.0}
+      - {i: 28, j: 16, k: 2, dir: x, length: 14.0}
+      - {i: 29, j: 16, k: 2, dir: x, length: 80.5}
+      - {i: 25, j: 17, k: 2, dir: x, length: 8.0}
+      - {i: 26, j: 17, k: 2, dir: x, length: 40.5}
+      - {i: 27, j: 17, k: 2, dir: x, length: 53.5}
+      - {i: 23, j: 18, k: 2, dir: x, length: 9.5}
+      - {i: 24, j: 18, k: 2, dir: x, length: 27.0}
+      - {i: 25, j: 18, k: 2, dir: x, length: 21.0}
+      - {i: 28, j: 16, k: 3, dir: x, length: 19.0}
+      - {i: 29, j: 16, k: 3, dir: x, length: 24.5}
+      - {i: 30, j: 16, k: 3, dir: x, length: 2.0}
+      - {i: 25, j: 17, k: 3, dir: x, length: 13.0}
+      - {i: 26, j: 17, k: 3, dir: x, length: 14.0}
+      - {i: 27, j: 17, k: 3, dir: x, length: 41.5}
+      - {i: 28, j: 17, k: 3, dir: x, length: 4.0}
+      - {i: 23, j: 18, k: 3, dir: x, length: 14.5}
+      - {i: 24, j: 18, k: 3, dir: x, length: 41.0}
+      - {i: 25, j: 18, k: 3, dir: x, length: 16.5}
+      - {i: 28, j: 16, k: 4, dir: x, length: 16.0}
+      - {i: 29, j: 16, k: 4, dir: x, length: 37.0}
+      - {i: 30, j: 16, k: 4, dir: x, length: 59.5}
+      - {i: 25, j: 17, k: 4, dir: x, length: 2.0}
+      - {i: 27, j: 17, k: 4, dir: x, length: 22.0}
+      - {i: 28, j: 17, k: 4, dir: x, length: 46.0}
+      - {i: 23, j: 18, k: 4, dir: x, length: 15.5}
+      - {i: 24, j: 18, k: 4, dir: x, length: 59.5}
+      - {i: 28, j: 16, k: 5, dir: x, length: 1.5}
+      - {i: 29, j: 16, k: 5, dir: x, length: 24.0}
+      - {i: 30, j: 16, k: 5, dir: x, length: 48.0}
+      - {i: 28, j: 17, k: 5, dir: x, length: 14.5}
+      - {i: 23, j: 18, k: 5, dir: x, length: 3.5}
+      - {i: 24, j: 18, k: 5, dir: x, length: 34.5}
+      - {i: 28, j: 16, k: 6, dir: x, length: 31.5}
+      - {i: 30, j: 16, k: 6, dir: x, length: 24.0}
+      - {i: 28, j: 16, k: 7, dir: x, length: 13.0}
+  - name: F-4
+    type: injector
+    fluid: water
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 24, j: 9, k: 9, dir: y, length: 12.0}
+      - {i: 24, j: 9, k: 10, dir: y, length: 11.5}
+  - name: F-5
+    type: injector
+    fluid: water
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 29, j: 15, k: 7, dir: y, length: 6.0}
+      - {i: 29, j: 15, k: 8, dir: y, length: 22.0}
+      - {i: 29, j: 15, k: 9, dir: y, length: 15.0}
+      - {i: 29, j: 15, k: 10, dir: y, length: 8.0}
+  - name: F-5 P
+    type: producer
+    rw: 0.108
+    skin: 0
+    completions:
+      - {i: 29, j: 15, k: 7, dir: y, length: 6.0}
+      - {i: 29, j: 15, k: 8, dir: y, length: 22.0}
+      - {i: 29, j: 15, k: 9, dir: y, length: 15.0}
+      - {i: 29, j: 15, k: 10, dir: y, length: 8.0}
+
+history:
+  file: history.csv
+  control: lrat
+  bhp_min: 100
+  injector_bhp_max: 450
+  match: [oil_rate, water_rate]   # gas not matched: produced GOR ~150 is above every lab Rs (105-127)
+  errors:
+    oil_rate: {rel: 0.10, abs: 10}
+    water_rate: {rel: 0.10, abs: 20}
+    inflation: 2.5
+
+history_match:
+  method: esmda
+  ensemble_size: 40
+  iterations: 4
+  seed: 7
+  parameters:
+    - {name: Perm multiplier, path: grid.perm_multiplier, prior: loguniform, min: 0.2, max: 5.0}
+    - {name: Poro multiplier, path: grid.poro_multiplier, prior: uniform, min: 0.85, max: 1.15}
+    - {name: Vertical trans mult, path: grid.trans_multipliers.z, prior: loguniform, min: 0.05, max: 5}
+    - {name: Fault trans mult, path: grid.faults.multiplier, prior: loguniform, min: 0.01, max: 1.0}
+    - {name: OWC, path: initial.owc, prior: uniform, min: 3100, max: 3140}
+    - {name: Aquifer PI, path: aquifer.productivity_index, prior: loguniform, min: 1, max: 500}
+    - {name: Aquifer size, path: aquifer.pv_ratio, prior: loguniform, min: 0.5, max: 50}
+    - {name: Corey nw, path: relperm.nw, prior: uniform, min: 1.5, max: 4.0}
+    - {name: Corey now, path: relperm.now, prior: uniform, min: 1.5, max: 5.0}
+    - {name: Sorw, path: relperm.sorw, prior: uniform, min: 0.10, max: 0.30}
+    - {name: krw max, path: relperm.krw_max, prior: uniform, min: 0.3, max: 0.8}
+
+forecast:
+  years: 5
+  step_days: 91.3125
+  producer_control: {mode: lrat, target: last, bhp_min: 100}
+  injector_control: {mode: rate, target: last, bhp_max: 450}
+  economic_limits: {min_oil_rate: 20, max_water_cut: 0.98}
+
+simulation:
+  dt_max: 31

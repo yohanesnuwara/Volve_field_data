@@ -26,9 +26,9 @@ Method
   horizon has no value the old depth is kept.
 
 Outputs
-  output_data/reservoir_model/GRID_hugin2014_pillars.grdecl   COORD, ZCORN, ACTNUM, FAULTS
-  output_data/reservoir_model/xsections_rebuilt_grid.png      old vs rebuilt grid in section
-  output_data/reservoir_model/rebuilt_tops.npz                T0, B0, T1, B1 (for the web export)
+  output_data/benchmark/GRID_hugin2014_pillars.grdecl   COORD, ZCORN, ACTNUM, FAULTS
+  output_data/benchmark/xsections_rebuilt_grid.png      old vs rebuilt grid in section
+  output_data/benchmark/rebuilt_tops.npz                T0, B0, T1, B1 (for the web export)
 
 Usage: uv run src/pillar_grid.py
 """

@@ -10,8 +10,10 @@ Method (tools in resim.static.gridding; values in input_data/case_inputs.yaml)
   3. Faults: a face between two columns is a fault face when the line between their centres crosses a
      Hugin Top fault polygon; FAULTS names F01... follow the polygon's order in the file.
   4. Extent: columns whose Hugin top is above fwl_tvdss + water_leg_margin and that connect, without
-     crossing a fault, to a column a well penetrates in the Hugin. Areas above the contact that a fault
-     closes off from every well are left out (no well tells their fluids).
+     crossing a fault, to a column with oil: a run of CPI net-sand samples with SW < oil_show_sw_max at least oil_show_min_run
+     long, or a
+     perforation of a well that produced oil. Areas above the contact that faults close off from every
+     oil column are left out (no well shows oil there).
   5. Layers: nz proportional layers, nz = median Hugin thickness / target_layer_thickness.
   6. Fault blocks: the columns' blocks closed by faults, as FIPNUM (1 = largest).
 
@@ -42,17 +44,58 @@ from resim.static.polygons import read_polygons, strike_deg  # noqa: E402
 PICK_NAMES = {"Hugin Fm. VOLVE Top": "top", "Hugin Fm. VOLVE Base": "base"}
 
 
-def well_seeds(frame, top, base):
-    """Columns (j, i) where a well's trajectory is inside the Hugin (between the two surfaces)."""
-    seeds, which = set(), {}
-    for w, (md, e, n, z) in C.trajectories().items():
-        t = np.linspace(md[0], md[-1], int((md[-1] - md[0]) / 2) + 2)
-        ee, nn, zz = np.interp(t, md, e), np.interp(t, md, n), np.interp(t, md, z)
+def long_runs(mask, md, min_length):
+    """mask kept only in runs of consecutive True samples spanning at least min_length of MD."""
+    keep = np.zeros_like(mask)
+    edges = np.flatnonzero(np.diff(np.r_[0, mask.astype(int), 0]))
+    for a, b in zip(edges[::2], edges[1::2]):           # runs [a, b)
+        if md[b - 1] - md[a] >= min_length:
+            keep[a:b] = True
+    return keep
+
+
+def oil_points(P, top, base):
+    """Map points (x, y) of oil in the Hugin: CPI net-sand samples with SW < oil_show_sw_max, and the
+    perforated intervals of wells that produced oil (whole Hugin section where no perforation record),
+    each kept only where it lies between the Hugin top and base surfaces. Returns {well: (x, y)}."""
+    paths, out = C.trajectories(), {}
+
+    def hugin(md, w):
+        tmd, e, n, z = paths[w]
+        ok = (md >= tmd[0]) & (md <= tmd[-1])
+        md = md[ok]
+        ee, nn, zz = np.interp(md, tmd, e), np.interp(md, tmd, n), np.interp(md, tmd, z)
         inside = (zz >= top.sample(ee, nn)) & (zz <= base.sample(ee, nn))
-        if not inside.any():
+        return ee[inside], nn[inside]
+
+    for w, (md, phi, vsh, sw) in C.cpi_sw().items():
+        if w not in paths:
             continue
-        fi, fj = frame.locate(ee[inside], nn[inside])
-        cols = set(zip(np.floor(fj).astype(int), np.floor(fi).astype(int)))
+        oil = (phi >= P["net_phif_min"]) & (vsh <= P["net_vsh_max"]) & (sw < P["oil_show_sw_max"])
+        oil = long_runs(oil, md, P["oil_show_min_run"])
+        x, y = hugin(md[oil], w)
+        if x.size:
+            out[f"{w} (CPI)"] = (x, y)
+    perfs = C.read_perforations()
+    for name, (path, perf) in C.PRODUCERS.items():
+        if path not in paths:
+            continue
+        tmd = paths[path][0]
+        ivals = perfs.get(perf, []) if perf else [(tmd[0], tmd[-1], "")]
+        md = np.concatenate([np.arange(a, b, 1.0) for a, b, _ in ivals]) if ivals else np.array([])
+        x, y = hugin(md, path)
+        if x.size:
+            out[f"{name} (perforated)"] = (x, y)
+    return out
+
+
+def seeds_in(frame, pts):
+    """Columns (j, i) of the frame that hold any of the points, and per source the column list."""
+    seeds, which = set(), {}
+    for w, (x, y) in pts.items():
+        fi, fj = frame.locate(x, y)
+        cols = {(int(j), int(i)) for j, i in zip(np.floor(fj), np.floor(fi))
+                if 0 <= j < frame.ny and 0 <= i < frame.nx}
         seeds |= cols
         which[w] = sorted(cols)
     return seeds, which
@@ -112,7 +155,7 @@ def fig_qc(g, frame, top, ok, foot, seeds_by_well, fx, fy, fip, polys, rows, lim
     ax.set_ylim(Y[np.isfinite(Z)].min(), Y[np.isfinite(Z)].max())
     ax.ticklabel_format(useOffset=False, style="plain")
     ax.set_title(f"Extent: 2014 Hugin top (red = {limit:.0f} m), fault gaps (white), model outline (black), "
-                 "Hugin well cells (yellow)", loc="left")
+                 "oil seeds: CPI shows and producers' perforations (yellow)", loc="left")
     del edge
 
     ax = axs[1, 0]
@@ -177,16 +220,18 @@ def main():
     cx, cy = big.centres()
     zt_c, zb_c = top.sample(cx, cy), base.sample(cx, cy)
     ok = np.isfinite(zt_c) & np.isfinite(zb_c) & (zt_c < limit) & (zb_c - zt_c >= opts.min_thickness)
-    seeds, _ = well_seeds(big, top, base)
+    pts = oil_points(P, top, base)
+    print(f"  oil in the Hugin from: {', '.join(sorted(pts))}")
+    seeds, _ = seeds_in(big, pts)
     foot_big = connected_columns(ok, seeds, fx, fy)
     left_out = ok & ~foot_big
-    print(f"  columns above {limit:.0f} m: {int(ok.sum()):,}; connected to a Hugin well cell: {int(foot_big.sum()):,} "
+    print(f"  columns above {limit:.0f} m: {int(ok.sum()):,}; connected to an oil column: {int(foot_big.sum()):,} "
           f"({int(left_out.sum()):,} closed off by faults from every well)")
 
     frame, (sj, si) = big.crop(foot_big, pad=1)
     fx, fy = fx[sj, si][:, :-1], fy[sj, si][:-1, :]
     foot = foot_big[sj, si]
-    seeds, seeds_by_well = well_seeds(frame, top, base)
+    seeds, seeds_by_well = seeds_in(frame, pts)
     thick = (zb_c - zt_c)[sj, si][foot]
     nz = max(1, int(round(float(np.median(thick)) / P["target_layer_thickness"])))
     print(f"  grid {frame.nx} x {frame.ny} columns of {frame.dx:.0f} m; median Hugin thickness {np.median(thick):.1f} m "
@@ -219,7 +264,7 @@ def main():
                    fault_faces=len(g.faults), faults=len({f[0] for f in g.faults}), fault_blocks=int(fip.max()),
                    block_columns=np.bincount(fip2[fip2 > 0]).tolist()[1:],
                    extent_limit_tvdss=limit, columns_closed_off=int(left_out.sum()), bulk_volume=vol,
-                   wells_in_hugin=sorted(seeds_by_well), picks=rows)
+                   oil_seed_sources=sorted(seeds_by_well), picks=rows)
     (out_dir / "grid_summary.json").write_text(json.dumps(summary, indent=1))
     fig_qc(g, frame, top_raw, ok, foot, seeds_by_well, fx, fy, fip, polys, rows, limit, out_dir / "grid_qc.png")
 

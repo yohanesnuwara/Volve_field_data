@@ -42,8 +42,13 @@ PICKS_FILE = HOR_DIR / "Well_picks_Volve_v1.dat"
 FAULT_POLYGON_FILES = {"Hugin Fm Top": HOR_DIR / "2014_Volve_Hugin_Top.dat",
                        "Hugin Fm Base": HOR_DIR / "2014_Volve_Hugin_Base.dat"}
 CASE_INPUTS = IN / "case_inputs.yaml"
-MODEL_DIR = ROOT / "output_data" / "static_model"      # the model built here from raw data
-OUT_DIR = ROOT / "output_data" / "reservoir_model"     # older outputs (rebuilt-2013 grid, benchmark figures)
+OUTPUT = ROOT / "output_data"                         # one subfolder per step (output_data/README.md)
+MODEL_DIR = OUTPUT / "static_model"                    # step 1: grid and properties from raw data
+PVT_DIR = OUTPUT / "pvt"                               # step 2: fluid model from the PVT reports
+SCAL_DIR = OUTPUT / "scal"                             # step 3: relative permeability, SWL, Pc
+SIM_DIR = OUTPUT / "simulation"                        # resim cases and their runs
+WEB_DIR = OUTPUT / "web"                               # files of the results artifact
+OUT_DIR = BENCH_DIR = OUTPUT / "benchmark"             # Volve's own 2013 model: figures and comparisons only
 
 
 def case_inputs() -> dict:
@@ -287,4 +292,52 @@ def cpi_logs():
         if "PHIF" not in d or "KLOGH" not in d:
             continue
         out[name] = (d["DEPTH"], d["PHIF"], d["KLOGH"], d.get("VSH", np.full_like(d["PHIF"], np.nan)))
+    return out
+
+
+DYN = IN / "dynamic"
+
+# Production wellbores in "Volve production data.xlsx" -> (trajectory name, name in Well_perforations_Volve.dat
+# or None where the file has no record: those wells are taken as open over their whole Hugin section).
+PRODUCERS = {
+    "F-1 C": ("F-1 C", None),
+    "F-11": ("F-11 B", "NO 15/9-F-11 B"),
+    "F-12": ("F-12", "NO 15/9-F-12"),
+    "F-14": ("F-14", "NO 15/9-F-14"),
+    "F-15 D": ("F-15 D", None),
+    "F-5 P": ("F-5", "NO 15/9-F-5"),          # F-5 injected, then produced oil from April 2016
+}
+INJECTORS = {"F-4": ("F-4", "NO 15/9-F-4"), "F-5": ("F-5", "NO 15/9-F-5")}
+
+
+def read_perforations():
+    """{well: [(top MD, base MD, date)]} from input_data/dynamic/Well_perforations_Volve.dat (fixed-width)."""
+    import re
+    out = defaultdict(list)
+    lines = (DYN / "Well_perforations_Volve.dat").read_text(errors="replace").splitlines()
+    head = lines[0]
+    cols = [m.start() for m in re.finditer(r"\S+(?: \S+)*", head)]
+    names = [head[a:b].strip() for a, b in zip(cols, cols[1:] + [None])]
+    for ln in lines[1:]:
+        if not ln.strip():
+            continue
+        r = {n: ln[a:b].strip() if a < len(ln) else "" for n, a, b in zip(names, cols, cols[1:] + [None])}
+        top = float(r["Top MD"])
+        base = float(r["Base MD"]) if r["Base MD"] else top + 10.0
+        out[r["Well name"]].append((top, base, r["Perf date"]))
+    return out
+
+
+def cpi_sw():
+    """{well: (MD, PHIF, VSH, SW)} for the CPI files that carry a water saturation curve."""
+    import re
+    from resim.static.las import read_las
+    out = {}
+    for f in sorted(CPI_DIR.glob("*")):
+        m = re.search(r"OUTPUT_1 - well 15_9-(.+)\.LAS$", f.name) or re.search(r"^15_9-(.+)_CPI\.las$", f.name)
+        if not m:
+            continue
+        d = read_las(f)
+        if "SW" in d and "PHIF" in d:
+            out[m.group(1).replace("_", " ")] = (d["DEPTH"], d["PHIF"], d.get("VSH", np.zeros_like(d["PHIF"])), d["SW"])
     return out

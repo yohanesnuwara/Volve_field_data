@@ -75,8 +75,8 @@ code{font-size:13px;overflow-wrap:anywhere}
 </head>
 <body>
 <header class="band"><div class="wrap">
-<h1>The Volve grid rebuilt on the 2014 Hugin horizons and filled from the well logs</h1>
-<p class="lede" id="lede">The 2013 Eclipse grid and the 2014 seismic Hugin horizons both tie the wells, but in the west and north blocks the grid sits 50 to 150 m below the horizons. The rebuilt grid keeps the Eclipse pillars, faults and 63 layers and hangs them between the 2014 Hugin Fm Top and Base, so it follows the horizons everywhere and still ties the wells. Its properties, porosity, permeability, NTG, VSH and SWL, are kriged from the logs of 11 wells, and FIPNUM splits it into its 9 fault blocks. Switch grids and properties, or show only the cells that hold log data.</p>
+<h1>A Volve Hugin model built from raw data only: 2014 seismic horizons, fault polygons and well logs</h1>
+<p class="lede" id="lede">The grid is new: its top and base are the 2014 Hugin Fm horizons, its faults are the 2014 fault polygons, cut in as steps, and it holds only the fault blocks where wells found oil above the 3,120 m free-water level. Porosity, permeability, NTG, VSH and SWL are kriged from the petrophysical logs of the wells inside it, and FIPNUM splits it into its fault blocks. Nothing comes from Volve's own 2013 reservoir model; that grid is used only as a benchmark in the pick table below. Switch properties, peel layers, or show only the cells that hold log data.</p>
 <section class="stage" aria-label="3D viewer">
   <div class="view" id="view">
     <div id="status">Loading model…</div>
@@ -87,17 +87,13 @@ code{font-size:13px;overflow-wrap:anywhere}
   </div>
   <aside>
     <fieldset><legend>Grid</legend>
-      <div class="seg" id="grid">
-        <button type="button" data-g="new" aria-pressed="true">Rebuilt on 2014 horizons</button>
-        <button type="button" data-g="old" aria-pressed="false">Eclipse GRDECL 2013</button>
-        <button type="button" data-g="both" aria-pressed="false">Both: rebuilt, with GRDECL in gray</button>
-      </div>
       <label class="row"><input type="checkbox" id="fw" checked><span class="sw" style="background:var(--fault)"></span>Fault walls (FAULTS keyword)</label>
     </fieldset>
     <fieldset><legend>Cell properties, from the well logs</legend>
       <div class="seg" id="prop">
         <button type="button" data-p="poro" aria-pressed="true">Porosity</button>
         <button type="button" data-p="perm" aria-pressed="false">PERMX</button>
+        <button type="button" data-p="permmed" aria-pressed="false">PERMX median</button>
         <button type="button" data-p="permz" aria-pressed="false">PERMZ</button>
         <button type="button" data-p="ntg" aria-pressed="false">NTG</button>
         <button type="button" data-p="vsh" aria-pressed="false">VSH</button>
@@ -105,19 +101,18 @@ code{font-size:13px;overflow-wrap:anywhere}
         <button type="button" data-p="fip" aria-pressed="false">FIPNUM (fault blocks)</button>
         <button type="button" data-p="sd" aria-pressed="false">Porosity uncertainty</button>
         <button type="button" data-p="depth" aria-pressed="false">Depth</button>
-        <button type="button" data-p="shift" aria-pressed="false">Shift from GRDECL</button>
         <button type="button" data-p="none" aria-pressed="false">Plain</button>
       </div>
       <label class="row"><input type="checkbox" id="wo"> Only cells with log data (upscaled)</label>
     </fieldset>
     <fieldset><legend>Layers shown</legend>
-      <div class="rng"><span>From K</span><input type="range" id="k0" min="1" max="63" value="1"><output id="k0o">1</output></div>
-      <div class="rng"><span>To K</span><input type="range" id="k1" min="1" max="63" value="63"><output id="k1o">63</output></div>
+      <div class="rng"><span>From K</span><input type="range" id="k0" min="1" max="28" value="1"><output id="k0o">1</output></div>
+      <div class="rng"><span>To K</span><input type="range" id="k1" min="1" max="28" value="28"><output id="k1o">28</output></div>
       <label class="row"><input type="checkbox" id="cut" checked> Cut away the south-west corner</label>
     </fieldset>
-    <fieldset><legend>Seismic horizons</legend>
-      <label class="row"><input type="checkbox" id="h0" checked><span class="sw" style="background:var(--top)"></span>Hugin Fm Top</label>
-      <label class="row"><input type="checkbox" id="h1" checked><span class="sw" style="background:var(--base)"></span>Hugin Fm Base</label>
+    <fieldset><legend>Seismic horizons (the grid's top and base)</legend>
+      <label class="row"><input type="checkbox" id="h0"><span class="sw" style="background:var(--top)"></span>Hugin Fm Top</label>
+      <label class="row"><input type="checkbox" id="h1"><span class="sw" style="background:var(--base)"></span>Hugin Fm Base</label>
       <label class="row"><input type="checkbox" id="h2"><span class="sw" style="background:var(--bcu)"></span>BCU</label>
       <label class="row"><input type="checkbox" id="clip" checked> Clip to the model footprint</label>
       <div class="rng"><span>Opacity</span><input type="range" id="op" min="10" max="100" value="55"><output id="opo">55%</output></div>
@@ -143,20 +138,18 @@ code{font-size:13px;overflow-wrap:anywhere}
     <div class="scroll"><table id="cvt"><thead><tr><th>Property</th><th>Cells</th><th>Spread</th><th>Kriged</th><th>Trend only</th></tr></thead><tbody></tbody></table></div>
   </div>
   <div>
-    <h2>Both grids and the horizons tie the wells</h2>
-    <p class="small">Depth minus well pick, in metres; positive means deeper than the pick. Clean picks only: first crossing, not faulted, logged and reached.</p>
+    <h2>The grid ties the wells as well as the horizons do</h2>
+    <p class="small">Depth minus well pick, in metres; positive means deeper than the pick. Clean picks only: first crossing, not faulted, logged and reached. The 2013 Eclipse grid rows are a benchmark: that grid was not used to build this one.</p>
     <div class="scroll"><table id="tbl"><thead><tr><th>Surface</th><th>Compared with picks</th><th>Picks</th><th>Median</th><th>Mean |error|</th><th>Max |error|</th></tr></thead><tbody></tbody></table></div>
   </div>
   <div style="grid-column:1/-1">
     <h2>What is in the view</h2>
     <ul>
-      <li>Eclipse grid <code>GRID_postF1B_Nov2013_locupd_12112013.grdecl</code>, 108 × 100 × 63, drawn cell by cell from its pillars and corner depths. Only cells with ACTNUM = 1 and PORO &gt; 0 are shown; the rest have no pore volume and the 2016 deck drops them (MINPV 50).</li>
-      <li>Rebuilt grid (<code>src/pillar_grid.py</code>): the same pillars, so the same 2013 fault framework; on each pillar the top and base are moved onto the 2014 Hugin Fm Top and Base horizons, and every layer keeps its share of the column thickness. Cells keep their I, J, K.</li>
-      <li>Faults: the 2014 horizons are gridded straight through the faults, so a throw shows up as a steep ramp. The 2014 fault polygons for Hugin Top and Base (map-view fault gaps) are cut out of the horizons, plus 25 m, and each cell at a fault takes the depth on its own side of the gap, so the rebuilt grid steps at the faults. Throws are the 2014 ones, smaller than the 2013 grid's. Where a 2013 fault pillar lies far from any 2014 gap the step is lost or a cell is distorted.</li>
-      <li>Fault walls: the faces listed under FAULTS in the GRDECL, from the higher top to the lower base of the two sides.</li>
-      <li>Properties (<code>src/property_model.py</code>) come only from the well logs: PHIF, KLOGH and VSH from the petrophysical interpretation (CPI) of 12 wells; 15/9-19 BT2 lies outside the grid, which leaves 11. Each log sample is placed in the rebuilt cell that contains it and averaged per cell. Each property is a vertical trend (layer means from the wells) plus simple kriging of the residual in I, J, K space, so layers correlate across faults. Cells with log data keep their upscaled values.</li>
-      <li>PORO: mean PHIF. PERMX = PERMY: arithmetic mean of KLOGH (flow along the layers), kriged as a poro-perm transform of the kriged porosity plus a kriged residual. PERMZ = PERMX × kv/kh, with kv/kh = harmonic / arithmetic mean of KLOGH in the cell (flow across the beds), kriged. NTG: share of net samples, net = PHIF ≥ 0.10 and VSH ≤ 0.5, the cutoff behind the CPI sand flag. VSH: mean shale volume. SWL: from the SWIRR log of 15/9-19 A, the only well with one, as a fit to log10 K applied to PERMX. FIPNUM: the 9 fault blocks the grid's own FAULTS faces close off, 1 = largest.</li>
-      <li>The model footprint, which columns hold cells, still comes from the 2013 grid files (ACTNUM and its non-zero porosity), as does the fault framework.</li>
+      <li>Grid (<code>src/build_grid.py</code>, tools in <code>resim.static.gridding</code>): vertical pillars every 50 m on a frame turned to the mean strike of the 2014 fault polygons, so most faults run along cell faces. Top and base are the 2014 Hugin Fm Top and Base horizons. Inside each fault gap of the 2014 polygons the horizon is blanked and refilled from the nearest node on either side, so a fault becomes a step at the middle of its gap; the cell faces it crosses are written as FAULTS. Layers: <span class="nz"></span> equal shares of the Hugin thickness, about 2 m at the median.</li>
+      <li>Model extent: columns whose Hugin top lies above 3,150 m (free-water level 3,120 m from the 15/9-19 A logs, plus 30 m of water leg), connected without crossing a fault to a column with an oil show: at least 2 m of net sand with SW &lt; 0.5 in the logs, or the perforations of a well that produced oil. Blocks fenced off by faults with no oil well are left out. FIPNUM numbers the fault blocks, 1 = largest.</li>
+      <li>Fault walls: the faces listed under FAULTS, from the higher top to the lower base of the two sides.</li>
+      <li>Properties (<code>src/property_model.py</code>, tools in <code>resim.static.kriging</code>) come only from the well logs: PHIF, KLOGH and VSH from the petrophysical interpretation (CPI). Each log sample goes into the cell that holds it; per cell, means are taken. Each property is a vertical trend (layer means from the wells) plus simple kriging of the residual in I, J, K space. Cells with log data keep their own values.</li>
+      <li>PORO: mean PHIF. PERMX = PERMY: arithmetic mean of KLOGH in the cell (flow along the layers); between wells, log10 K is a poro-perm transform of the kriged porosity plus a kriged residual, and the cell gets its expected K, 10^(estimate + ½ ln10 σ²), with σ the kriging SD. The median 10^estimate, shown as PERMX median, would put the field mean far below the logs'. PERMZ = PERMX × kv/kh, with kv/kh = harmonic / arithmetic KLOGH in the cell, kriged. NTG: share of net samples, net = PHIF ≥ 0.10 and VSH ≤ 0.5, the cutoff behind the CPI sand flag. SWL: a fit of SWIRR to log10 K in 15/9-19 A, the only well with an SWIRR log, applied to the median K.</li>
       <li>Official 2014 depth horizons: Hugin Fm Top, Hugin Fm Base and BCU, thinned to a 37.5 m lattice.</li>
       <li>Well paths below 2,600 m, in m below sea level (trajectory TVD minus the 54.9 m rig floor), and Hugin Top and Base picks from <code>Well_picks_Volve_v1.dat</code>.</li>
     </ul>
@@ -172,23 +165,24 @@ code{font-size:13px;overflow-wrap:anywhere}
 const $ = s => document.querySelector(s);
 const status = $('#status'), view = $('#view');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const BLUE = ['#cce3fd','#b6d5f8','#9dc8f7','#84b9f3','#6aabf1','#519ced','#338ced','#257de0','#2370cd','#1b64be','#1757ac','#0f4a96','#0e3d7e'];
+const BLUE = ['#fbf8c4','#e3f2b0','#c2e6b0','#8fd3b9','#5bbfc2','#2fa2c4','#1f80b8','#225ea8','#253c96','#0c2268'];
 const RAMP = BLUE.map(h => new THREE.Color(h));
-const DIV = ['#0e3d7e','#519ced','#efefef','#ec4647','#8c1d1e'];
+// colour scales stretch from the 2.5th to the 97.5th percentile of the cells, so the variation shows
+const LOGF = v => { const k = 10 ** v; return k < 1 ? k.toFixed(2) : k < 10 ? k.toFixed(1) : Math.round(k).toLocaleString(); };
 const PROPS = {
-  poro:  {name:'Porosity (fraction)', lo:0.10, hi:0.30, ticks:['0.10','0.20','0.30']},
-  perm:  {name:'PERMX = PERMY (mD)', lo:-2, hi:4, ticks:['0.01','10','10k']},
-  depth: {name:'Depth of cell top (m below MSL)', lo:2800, hi:3500, ticks:['2,800','3,150','3,500']},
-  shift: {name:'Cell top, rebuilt minus GRDECL (m); blue = moved up', ticks:['−100','0','+100'], div:true},
-  permz: {name:'PERMZ (mD)', ticks:['0.01','10','10k']},
-  ntg:   {name:'NTG (net: PHIF ≥ 0.10 and VSH ≤ 0.5)', ticks:['0','0.5','1']},
-  vsh:   {name:'VSH, shale volume (fraction)', ticks:['0','0.25','0.5']},
-  swl:   {name:'SWL, irreducible water saturation', ticks:['0.05','0.25','0.45']},
-  fip:   {name:'FIPNUM: fault block', ticks:['1','2','3','4','5','6','7','8','9'], cat:true},
-  sd:    {name:'Porosity kriging SD (fraction); 0 at cells with log data', ticks:['0','0.03','0.06']},
-  none:  {name:'', lo:0, hi:1, ticks:[]}
+  poro:    {name:'Porosity (fraction)', fmt:v => v.toFixed(3)},
+  perm:    {name:'PERMX = PERMY, expected K (mD)', fmt:LOGF},
+  permmed: {name:'PERMX median, 10^kriged log10 K (mD)', fmt:LOGF},
+  permz:   {name:'PERMZ (mD)', fmt:LOGF},
+  ntg:     {name:'NTG (net: PHIF ≥ 0.10 and VSH ≤ 0.5)', fmt:v => v.toFixed(2)},
+  vsh:     {name:'VSH, shale volume (fraction)', fmt:v => v.toFixed(2)},
+  swl:     {name:'SWL, irreducible water saturation', fmt:v => v.toFixed(2)},
+  sd:      {name:'Porosity kriging SD (fraction); 0 at cells with log data', fmt:v => v.toFixed(3)},
+  depth:   {name:'Depth of cell top (m below MSL)', fmt:v => Math.round(v).toLocaleString()},
+  fip:     {name:'FIPNUM: fault block', ticks:['1','2','3','4','5','6','7'], cat:true},
+  none:    {name:'', ticks:[]}
 };
-const S = {faults:true, grid:'new', wellOnly:false, prop:'poro', k0:0, k1:62, cut:true, h:[true,true,false], clip:true, op:0.55, wells:true, picks:true, vx:3};
+const S = {faults:true, wellOnly:false, prop:'poro', k0:0, k1:27, cut:true, h:[false,false,false], clip:true, op:0.55, wells:true, picks:true, vx:3};
 
 function rampColor(t, out){
   t = Math.min(1, Math.max(0, t)) * (RAMP.length - 1);
@@ -219,23 +213,10 @@ load().then(start).catch(e => { status.textContent = 'Could not load the model: 
 function start(D){
   const M = D.meta, NX = M.nx, NY = M.ny, NZ = M.nz, NC = M.ncell, NXY = NX * NY;
   const P = dec(D.pillars, Float32Array), COL = dec(D.col, Uint16Array);
-  const TOP0 = dec(D.top, Uint16Array), BOT0 = dec(D.bot, Uint16Array);
-  // rebuilt grid: every corner keeps its relative position between the column's top and base
-  const RT0 = dec(D.rebuilt.T0, Uint16Array), RB0 = dec(D.rebuilt.B0, Uint16Array);
-  const RT1 = dec(D.rebuilt.T1, Uint16Array), RB1 = dec(D.rebuilt.B1, Uint16Array);
-  const remap = A => {
-    const out = new Uint16Array(A.length);
-    for (let c = 0; c < M.ncell; c++) for (let q = 0; q < 4; q++){
-      const m = COL[c] * 4 + q, span = RB0[m] - RT0[m];
-      const f = span > 0 ? Math.min(1, Math.max(0, (A[c*4+q] - RT0[m]) / span)) : 0;
-      out[c*4+q] = Math.round(RT1[m] + f * (RB1[m] - RT1[m]));
-    }
-    return out;
-  };
-  const TOP1 = remap(TOP0), BOT1 = remap(BOT0);
-  let TOP = TOP1, BOT = BOT1;
+  const TOP = dec(D.top, Uint16Array), BOT = dec(D.bot, Uint16Array);
+  const CT = dec(D.colTop, Uint16Array), CB = dec(D.colBot, Uint16Array);
   const LS = dec(D.layerStart, Int32Array), KR = D.kriged, U8 = n => dec(KR[n], Uint8Array);
-  const PORO = U8('poro'), PORON = U8('poroNet'), LOGK = U8('logk'), LOGKZ = U8('logkz'), NTG = U8('ntg'), VSH = U8('vsh'), SWL = U8('swl'), SD = U8('sd'), FIP = U8('fipnum');
+  const PORO = U8('poro'), PORON = U8('poroNet'), LOGK = U8('logk'), LOGKM = U8('logkMed'), LOGKZ = U8('logkz'), NTG = U8('ntg'), VSH = U8('vsh'), SWL = U8('swl'), SD = U8('sd'), FIP = U8('fipnum');
   let CAT = [];
   const WELLOF = new Int16Array(NC).fill(-1);
   { const wc = dec(KR.wellCells, Uint32Array), wo = dec(KR.wellOf, Uint8Array); wc.forEach((c, n) => { WELLOF[c] = wo[n]; }); }
@@ -276,43 +257,29 @@ function start(D){
     const col = COL[c], j = (col / NX) | 0, i = col - j * NX; return !(i < M.col && j < M.row); };
   const SIDES = [[-1,0,[0,3],[1,2]], [1,0,[1,2],[0,3]], [0,-1,[0,1],[3,2]], [0,1,[3,2],[0,1]]];
   const tmp = new THREE.Color(), plain = new THREE.Color('#c9c4bc');
-  const DIVC = DIV.map(h => new THREE.Color(h));
-  const topAvg = (A, c) => (zd(A[c*4]) + zd(A[c*4+1]) + zd(A[c*4+2]) + zd(A[c*4+3])) / 4;
-  const shiftOf = c => topAvg(TOP1, c) - topAvg(TOP0, c);
-  function divColor(t, out){
-    t = Math.min(1, Math.max(0, t)) * (DIVC.length - 1);
-    const i = Math.min(DIVC.length - 2, Math.floor(t));
-    return out.copy(DIVC[i]).lerp(DIVC[i+1], t - i);
+  const VAL = {
+    poro: c => PORO[c] / 255 * 0.3, perm: c => LOGK[c] / 255 * 6.5 - 2, permmed: c => LOGKM[c] / 255 * 6.5 - 2,
+    permz: c => LOGKZ[c] / 255 * 6.5 - 2, ntg: c => NTG[c] / 255, vsh: c => VSH[c] / 255, swl: c => SWL[c] / 255,
+    sd: c => SD[c] / 255 * 0.08, depth: c => (zd(TOP[c*4]) + zd(TOP[c*4+1]) + zd(TOP[c*4+2]) + zd(TOP[c*4+3])) / 4
+  };
+  const RANGE = {};
+  for (const [key, f] of Object.entries(VAL)){
+    const a = new Float32Array(NC); for (let c = 0; c < NC; c++) a[c] = f(c);
+    a.sort();
+    const lo = a[Math.floor(0.025 * (NC - 1))], hi = a[Math.ceil(0.975 * (NC - 1))];
+    RANGE[key] = [lo, hi > lo ? hi : lo + 1e-6];
   }
   function cellColor(c){
     if (S.prop === 'none') return plain;
-    if (S.prop === 'shift') return divColor((shiftOf(c) + 100) / 200, tmp);
-    if (S.prop === 'poro') return rampColor((PORO[c] / 255 * 0.3 - 0.10) / 0.20, tmp);
-    if (S.prop === 'perm') return rampColor((LOGK[c] / 255 * 6.5 - 2 + 2) / 6, tmp);
-    if (S.prop === 'permz') return rampColor((LOGKZ[c] / 255 * 6.5 - 2 + 2) / 6, tmp);
-    if (S.prop === 'ntg') return rampColor(NTG[c] / 255, tmp);
-    if (S.prop === 'vsh') return rampColor(VSH[c] / 255 / 0.5, tmp);
-    if (S.prop === 'swl') return rampColor((SWL[c] / 255 - 0.05) / 0.4, tmp);
     if (S.prop === 'fip') return tmp.copy(CAT[Math.min(FIP[c], 9) - 1] || plain);
-    if (S.prop === 'sd') return rampColor(SD[c] / 255 * 0.08 / 0.06, tmp);
-    const z = (zd(TOP[c*4]) + zd(TOP[c*4+1]) + zd(TOP[c*4+2]) + zd(TOP[c*4+3])) / 4;
-    return rampColor((z - 2800) / 700, tmp);
+    const [lo, hi] = RANGE[S.prop];
+    return rampColor((VAL[S.prop](c) - lo) / (hi - lo), tmp);
   }
-  const ghostMat = new THREE.MeshLambertMaterial({color:0x8a857d, transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false});
-  let ghostMesh = null;
   function buildModel(){
-    const useNew = S.grid !== 'old';
-    TOP = useNew ? TOP1 : TOP0; BOT = useNew ? BOT1 : BOT0;
     const a = buildGeom(true);
     if (modelMesh){ G.remove(modelMesh); modelMesh.geometry.dispose(); }
     modelMesh = new THREE.Mesh(a.g, modelMat); G.add(modelMesh);
     triCell = a.ids;
-    if (ghostMesh){ G.remove(ghostMesh); ghostMesh.geometry.dispose(); ghostMesh = null; }
-    if (S.grid === 'both'){
-      TOP = TOP0; BOT = BOT0;
-      ghostMesh = new THREE.Mesh(buildGeom(false).g, ghostMat); ghostMesh.renderOrder = 1; G.add(ghostMesh);
-      TOP = TOP1; BOT = BOT1;
-    }
   }
   function buildGeom(colored){
     const pos = [], col = [], ids = [];
@@ -359,7 +326,7 @@ function start(D){
   function buildFaults(){
     if (faultMesh){ G.remove(faultMesh); faultMesh.geometry.dispose(); faultMesh = null; }
     if (!S.faults) return;
-    const T = S.grid === 'old' ? RT0 : RT1, B = S.grid === 'old' ? RB0 : RB1, pos = [];
+    const T = CT, B = CB, pos = [];
     const cutCol = col => { const j = (col / NX) | 0, i = col - j * NX; return S.cut && i < M.col && j < M.row; };
     for (const f of FF){
       const col = f >> 2, [di, dj, mine, theirs] = FSIDE[f & 3];
@@ -475,7 +442,7 @@ function start(D){
   const resizeObs = new ResizeObserver(resize); resizeObs.observe(view);
 
   function home(){
-    const d = 7200;
+    const d = 4600;
     camera.position.set(-0.55 * d, 0.62 * d, 0.75 * d);
     controls.target.set(0, 0, 0); controls.update(); redraw();
   }
@@ -493,7 +460,7 @@ function start(D){
     let html;
     if (hit.object === pickMesh){
       const p = picks[hit.instanceId], f = v => v == null ? 'off grid' : (v > 0 ? '+' : '') + v.toFixed(1) + ' m';
-      html = `<b>${esc(p.well)}</b> ${esc(p.surface)} pick${p.qlf ? ' (' + esc(p.qlf) + ')' : ''}<br>${p.tvdss.toFixed(1)} m below MSL<br>Horizon ${f(p.hor)}<br>GRDECL grid ${f(p.grid)} · rebuilt ${f(p.grid2)}`;
+      html = `<b>${esc(p.well)}</b> ${esc(p.surface)} pick${p.qlf ? ' (' + esc(p.qlf) + ')' : ''}<br>${p.tvdss.toFixed(1)} m below MSL<br>Horizon ${f(p.hor)} · our grid ${f(p.grid)}<br>2013 grid (benchmark) ${f(p.bench)}`;
     } else {
       const c = triCell[hit.faceIndex], cl = COL[c], j = (cl / NX) | 0, i = cl - j * NX, t = c * 4;
       const ztop = (zd(TOP[t]) + zd(TOP[t+1]) + zd(TOP[t+2]) + zd(TOP[t+3])) / 4;
@@ -501,7 +468,7 @@ function start(D){
       const fp = v => (v / 255 * 0.3).toFixed(3);
       const w = WELLOF[c] >= 0 ? `<br>Log data from ${esc(KR.wellNames[WELLOF[c]])}` : `<br>Kriging SD ±${(SD[c] / 255 * 0.08).toFixed(3)}`;
       const f2 = v => (v / 255).toFixed(2);
-      html = `<b>Cell I ${i+1}, J ${j+1}, K ${K[c]+1} · FIPNUM ${FIP[c]}</b><br>Porosity ${fp(PORO[c])} (net ${NTG[c] ? fp(PORON[c]) : '–'}) · NTG ${f2(NTG[c])} · VSH ${f2(VSH[c])}<br>PERMX ${fk(LOGK[c])} · PERMZ ${fk(LOGKZ[c])}<br>SWL ${f2(SWL[c])}${w}<br>Top ${Math.round(ztop).toLocaleString()} m below MSL<br>Rebuilt minus GRDECL ${(sh => (sh > 0 ? '+' : '') + sh.toFixed(0))(shiftOf(c))} m`;
+      html = `<b>Cell I ${i+1}, J ${j+1}, K ${K[c]+1} · FIPNUM ${FIP[c]}</b><br>Porosity ${fp(PORO[c])} (net ${NTG[c] ? fp(PORON[c]) : '–'}) · NTG ${f2(NTG[c])} · VSH ${f2(VSH[c])}<br>PERMX ${fk(LOGK[c])} · PERMZ ${fk(LOGKZ[c])}<br>SWL ${f2(SWL[c])}${w}<br>Top ${Math.round(ztop).toLocaleString()} m below MSL`;
     }
     tip.innerHTML = html; tip.style.display = 'block';
     const vr = view.getBoundingClientRect();
@@ -518,9 +485,12 @@ function start(D){
     $('#rampName').textContent = p.name;
     $('#rampBar').style.background = p.cat
       ? `linear-gradient(90deg,${CAT.map((c, n) => `#${c.getHexString()} ${n / CAT.length * 100}% ${(n + 1) / CAT.length * 100}%`).join(',')})`
-      : `linear-gradient(90deg,${(p.div ? DIV : BLUE).join(',')})`;
+      : `linear-gradient(90deg,${BLUE.join(',')})`;
     $('#rampTicks').className = 'ticks' + (p.cat ? ' cat' : '');
-    $('#rampTicks').innerHTML = p.ticks.map(t => `<span>${t}</span>`).join('');
+    let ticks = p.ticks || [];
+    if (RANGE[S.prop]){ const [lo, hi] = RANGE[S.prop]; ticks = [lo, (lo + hi) / 2, hi].map(p.fmt); }
+    $('#rampTicks').innerHTML = ticks.map(t => `<span>${esc(t)}</span>`).join('');
+    $('#rampName').textContent = p.name + (RANGE[S.prop] ? '; 2.5–97.5 % of cells' : '');
   }
   function apply(rebuild){
     G.scale.y = S.vx;
@@ -536,11 +506,6 @@ function start(D){
     apply(true);
   }));
   $('#wo').addEventListener('change', e => { S.wellOnly = e.target.checked; apply(true); });
-  document.querySelectorAll('#grid button').forEach(b => b.addEventListener('click', () => {
-    S.grid = b.dataset.g;
-    document.querySelectorAll('#grid button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    apply(true);
-  }));
   const k0 = $('#k0'), k1 = $('#k1');
   function layers(src){
     let a = +k0.value, b = +k1.value;
@@ -567,22 +532,23 @@ function start(D){
     const m = d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length/2 - 1] + d[d.length/2]) / 2;
     return {n:d.length, med:m, mean:d.reduce((s, v) => s + Math.abs(v), 0) / d.length, max:Math.max(...d.map(Math.abs))};
   };
-  const rows = [['Hugin Fm Top','GRDECL grid top','grid'], ['Hugin Fm Top','Rebuilt grid top','grid2'], ['Hugin Fm Top','Seismic horizon','hor'],
-                ['Hugin Fm Base','GRDECL grid base','grid'], ['Hugin Fm Base','Rebuilt grid base','grid2'], ['Hugin Fm Base','Seismic horizon','hor']]
+  const rows = [['Hugin Fm Top','Our grid top','grid'], ['Hugin Fm Top','Seismic horizon','hor'], ['Hugin Fm Top','Benchmark: 2013 Eclipse grid','bench'],
+                ['Hugin Fm Base','Our grid base','grid'], ['Hugin Fm Base','Seismic horizon','hor'], ['Hugin Fm Base','Benchmark: 2013 Eclipse grid','bench']]
     .map(([s, l, k]) => ({s, l, ...stat(s, k)}));
   const f1 = v => (v > 0 ? '+' : '') + v.toFixed(1);
   $('#tbl tbody').innerHTML = rows.map(r => `<tr><td>${esc(r.s)}</td><td>${esc(r.l)}</td><td class="num">${r.n}</td><td class="num">${f1(r.med)} m</td><td class="num">${r.mean.toFixed(1)} m</td><td class="num">${r.max.toFixed(1)} m</td></tr>`).join('');
   const PS = KR.summary;
-  const PLAB = {poro:'Porosity', ntg:'NTG', vsh:'VSH', poro_net:'Net porosity', logk:'log10 PERMX', logk_net:'log10 net PERMX', lkvkh:'log10 kv/kh (PERMZ / PERMX)'};
+  const PLAB = {poro:'Porosity', ntg:'NTG', vsh:'VSH', poro_net:'Net porosity', logk_median:'log10 PERMX', logk_net:'log10 net PERMX', lkvkh:'log10 kv/kh (PERMZ / PERMX)'};
   $('#cvt tbody').innerHTML = Object.entries(PLAB).filter(([k]) => PS.cvsum[k]).map(([k, l]) => { const r = PS.cvsum[k];
     return `<tr><td>${esc(l)}</td><td class="num">${r.n}</td><td class="num">${r.spread.toFixed(3)}</td><td class="num">${r.kriged.toFixed(3)}</td><td class="num">${r.trend == null ? '–' : r.trend.toFixed(3)}</td></tr>`; }).join('');
   $('#cvnote').textContent = `Each well's cells estimated from the other ${PS.nwells - 1} wells: RMSE at those cells, kriged and with the vertical trend alone. Spread is the standard deviation of the upscaled well values: the error of using one field-wide average.`;
-  let moved = 0; for (let c = 0; c < NC; c++) if (Math.abs(shiftOf(c)) > 25) moved++;
+  const GS = KR.grid, MS = PS.means;
+  document.querySelectorAll('.nz').forEach(e => { e.textContent = NZ; });
   $('#facts').innerHTML = [
-    [Math.round(moved / NC * 100) + '%', `of the ${NC.toLocaleString()} cells move more than 25 m in the rebuilt grid`],
-    [rows[1].mean.toFixed(0) + ' m', `mean miss of the rebuilt grid top at ${rows[1].n} Hugin Top picks (GRDECL: ${rows[0].mean.toFixed(0)} m)`],
-    [rows[4].mean.toFixed(0) + ' m', `mean miss of the rebuilt grid base at ${rows[4].n} Hugin Base picks (GRDECL: ${rows[3].mean.toFixed(0)} m)`],
-    [PS.ncells.toLocaleString(), `cells hold upscaled log data from ${PS.nwells} wells, ${(PS.ncells / NC * 100).toFixed(1)}% of the grid`],
+    [NC.toLocaleString(), `active cells: ${GS.nx} × ${GS.ny} columns of ${GS.dx} m, ${NZ} layers; ${GS.active_columns.toLocaleString()} columns in ${GS.fault_blocks} fault blocks`],
+    [rows[0].mean.toFixed(0) + ' m', `mean miss of our grid top at ${rows[0].n} clean Hugin Top picks (seismic horizon: ${rows[1].mean.toFixed(0)} m)`],
+    [MS.poro_bulk_weighted.toFixed(3), `mean porosity, weighted by cell volume; NTG ${MS.ntg.toFixed(2)}`],
+    [Math.round(MS.k_arith_cells) + ' mD', `mean PERMX over the cells (logs: ${Math.round(MS.k_arith_log_cells)} mD; median-only kriging: ${Math.round(MS.k_median_geo)} mD geometric)`],
     [PS.cvsum.poro.kriged.toFixed(3), `porosity RMSE at left-out wells, kriged (trend alone: ${PS.cvsum.poro.trend.toFixed(3)}); between wells the trend carries the model`]
   ].map(([v, l]) => `<div class="fact"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join('');
 

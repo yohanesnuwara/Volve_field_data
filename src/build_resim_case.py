@@ -4,11 +4,11 @@ properties, coarsened, plus wells, production history, PVT, SCAL and initial con
 Run with the simulator's environment (it needs pandas and scipy, which this repo does not have):
 
     uv run --project ../reservoir-simulator python src/build_resim_case.py
-    uv run --project ../reservoir-simulator python ../reservoir-simulator/run.py simulate output_data/resim_volve/config.yaml
+    uv run --project ../reservoir-simulator python ../reservoir-simulator/run.py simulate output_data/simulation/resim_volve/config.yaml
 
 Inputs (nothing is taken from the 2013 Eclipse model's properties or tables)
-    grid        output_data/reservoir_model/GRID_hugin2014_pillars.grdecl (pillar_grid.py) and its FAULTS
-    properties  output_data/reservoir_model/kriged_properties.npz (property_model.py): PORO, PERMX, PERMZ,
+    grid        output_data/benchmark/GRID_hugin2014_pillars.grdecl (pillar_grid.py) and its FAULTS
+    properties  output_data/benchmark/kriged_properties.npz (property_model.py): PORO, PERMX, PERMZ,
                 SWL, FIPNUM, ACTNUM, all from the CPI logs
     history     input_data/Volve production data.xlsx, sheet 'Daily Production Data'
     wells       input_data/Volve_All_Wells_Trajectory.csv, input_data/dynamic/Well_perforations_Volve.dat
@@ -24,7 +24,7 @@ Coarsening: 2 x 2 columns, the 63 layers grouped into NGROUP zones by an optimal
 mean porosity and log permeability. Porosity bulk-volume weighted, PERMX arithmetic, PERMZ harmonic down
 each column then arithmetic; NTG carries the share of the coarse cell that is in the model (edges, pinch-outs).
 
-Writes output_data/resim_volve/: config.yaml, history.csv, grid files, faults.csv, regions.txt, pvt_oil.csv,
+Writes output_data/simulation/resim_volve/: config.yaml, history.csv, grid files, faults.csv, regions.txt, pvt_oil.csv,
 pvt_gas.csv, build_summary.json, build_qc.png.
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ RESIM = vg.ROOT.parent / "reservoir-simulator"
 sys.path.insert(0, str(RESIM))
 from resim import pvt as rp  # noqa: E402
 
-CASE = vg.ROOT / "output_data" / "resim_volve"
+CASE = vg.SIM_DIR / "resim_volve"
 DYN = vg.ROOT / "input_data" / "dynamic"
 PROD_XLSX = vg.ROOT / "input_data" / "Volve production data.xlsx"
 NGROUP = 10

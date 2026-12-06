@@ -7,7 +7,7 @@ Inputs
           Ty Fm Top, SHETLAND GP Top, BCU, Hugin Fm Top, Hugin Fm Base (m TVD MSL)
       Geophysical_Interpretations/Wells/Well_picks_Volve_v1.dat   (formation tops)
 
-Outputs (output_data/reservoir_model/)
+Outputs (output_data/benchmark/)
   3d_horizons_hugin.png        grid + Hugin Fm Top horizon (with Hugin Top well picks), and a
                                cutaway showing the grid between the Hugin Top and Base horizons
   xsections_horizons.png       W-E and S-N sections: grid cells + all five horizons + picks

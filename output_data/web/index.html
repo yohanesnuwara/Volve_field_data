@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volve Hugin 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* VOICE work: a geomodeller's viewer, exact and quiet
+   IDEA the model review screen in a subsurface project: model in the middle, layer and horizon switches at hand
+   PICTURE the corner-point grid in true geometry, Hugin horizons as translucent sheets, wells and picks
+   COLOUR stone ground, white viewport, blue property ramp, aqua/orange horizons, brick for active controls
+   TYPE Schibsted Grotesk throughout
+   LAYOUT title + finding across the top, viewport with controls at right; stacks below 900px */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#151412,#eeebe6);--muted:light-dark(#5d5952,#a8a29a);--rule:light-dark(#d3cec6,#3a3530);--accent:light-dark(#c8371e,#e2553b);--top:light-dark(#00b894,#00a888);--base:light-dark(#f47230,#e76624);--bcu:light-dark(#7d776f,#9a948b);--fault:light-dark(#b8321b,#ef6a4f)}
+:root{--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263);--c9:light-dark(#a39e96,#6f6a63)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.lede{max-width:72ch;margin:0;color:var(--ink)}
+.lede b{font-weight:700}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:20px}
+.view{position:relative;height:clamp(440px,72vh,860px);background:var(--panel);border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#status{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;color:var(--muted);pointer-events:none}
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.wl{position:absolute;font-size:13px;line-height:1;color:var(--ink);white-space:nowrap;transform:translate(-50%,-140%);text-shadow:0 0 3px var(--panel),0 0 3px var(--panel)}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:13px;line-height:1.4;padding:7px 9px;border-radius:4px;max-width:260px;display:none;z-index:3}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--muted);pointer-events:none}
+.ramp{position:absolute;right:12px;bottom:12px;width:min(220px,45%);font-size:13px;color:var(--muted);pointer-events:none}
+.ramp .bar{height:10px;border-radius:2px;margin:4px 0 2px}
+.ramp .ticks.cat span{flex:1;text-align:center}
+.ramp .ticks{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+aside{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:18px}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg button{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--rule);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.seg button{padding:6px 8px;line-height:1.25}
+#grid{grid-template-columns:minmax(0,1fr)}
+.seg button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+label.row{display:flex;align-items:center;gap:10px;min-height:32px;font-size:15px;cursor:pointer}
+label.row input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.sw{width:14px;height:14px;border-radius:2px;flex:none}
+.rng{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:14px}
+.rng output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;margin:0}
+.reset{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border-top:2px solid var(--ink);margin-top:8px}
+.fact{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}
+.fact .v{font-size:clamp(28px,3vw,38px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fact .l{font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:28px}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px;letter-spacing:-.01em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;border-bottom:2px solid var(--ink)}
+td.num{font-variant-numeric:tabular-nums}
+ul{margin:0;padding-left:1.1em}
+li{margin-bottom:6px}
+.small{font-size:14px;color:var(--muted)}
+code{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}.view{height:clamp(380px,62vh,620px)}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.ramp{width:60%}.hint{display:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>A Volve Hugin model built from raw data only: 2014 seismic horizons, fault polygons and well logs</h1>
+<p class="lede" id="lede">The grid is new: its top and base are the 2014 Hugin Fm horizons, its faults are the 2014 fault polygons, cut in as steps, and it holds only the fault blocks where wells found oil above the 3,120 m free-water level. Porosity, permeability, NTG, VSH and SWL are kriged from the petrophysical logs of the wells inside it, and FIPNUM splits it into its fault blocks. Nothing comes from Volve's own 2013 reservoir model; that grid is used only as a benchmark in the pick table below. Switch properties, peel layers, or show only the cells that hold log data.</p>
+<section class="stage" aria-label="3D viewer">
+  <div class="view" id="view">
+    <div id="status">Loading model…</div>
+    <div class="labels" id="labels"></div>
+    <div id="tip" role="status"></div>
+    <div class="hint">Drag to orbit, right-drag to pan, scroll to zoom. Hover cells and picks.</div>
+    <div class="ramp" id="ramp"><div id="rampName">Porosity</div><div class="bar" id="rampBar"></div><div class="ticks" id="rampTicks"></div></div>
+  </div>
+  <aside>
+    <fieldset><legend>Grid</legend>
+      <label class="row"><input type="checkbox" id="fw" checked><span class="sw" style="background:var(--fault)"></span>Fault walls (FAULTS keyword)</label>
+    </fieldset>
+    <fieldset><legend>Cell properties, from the well logs</legend>
+      <div class="seg" id="prop">
+        <button type="button" data-p="poro" aria-pressed="true">Porosity</button>
+        <button type="button" data-p="perm" aria-pressed="false">PERMX</button>
+        <button type="button" data-p="permmed" aria-pressed="false">PERMX median</button>
+        <button type="button" data-p="permz" aria-pressed="false">PERMZ</button>
+        <button type="button" data-p="ntg" aria-pressed="false">NTG</button>
+        <button type="button" data-p="vsh" aria-pressed="false">VSH</button>
+        <button type="button" data-p="swl" aria-pressed="false">SWL</button>
+        <button type="button" data-p="fip" aria-pressed="false">FIPNUM (fault blocks)</button>
+        <button type="button" data-p="sd" aria-pressed="false">Porosity uncertainty</button>
+        <button type="button" data-p="depth" aria-pressed="false">Depth</button>
+        <button type="button" data-p="none" aria-pressed="false">Plain</button>
+      </div>
+      <label class="row"><input type="checkbox" id="wo"> Only cells with log data (upscaled)</label>
+    </fieldset>
+    <fieldset><legend>Layers shown</legend>
+      <div class="rng"><span>From K</span><input type="range" id="k0" min="1" max="28" value="1"><output id="k0o">1</output></div>
+      <div class="rng"><span>To K</span><input type="range" id="k1" min="1" max="28" value="28"><output id="k1o">28</output></div>
+      <label class="row"><input type="checkbox" id="cut" checked> Cut away the south-west corner</label>
+    </fieldset>
+    <fieldset><legend>Seismic horizons (the grid's top and base)</legend>
+      <label class="row"><input type="checkbox" id="h0"><span class="sw" style="background:var(--top)"></span>Hugin Fm Top</label>
+      <label class="row"><input type="checkbox" id="h1"><span class="sw" style="background:var(--base)"></span>Hugin Fm Base</label>
+      <label class="row"><input type="checkbox" id="h2"><span class="sw" style="background:var(--bcu)"></span>BCU</label>
+      <label class="row"><input type="checkbox" id="clip" checked> Clip to the model footprint</label>
+      <div class="rng"><span>Opacity</span><input type="range" id="op" min="10" max="100" value="55"><output id="opo">55%</output></div>
+    </fieldset>
+    <fieldset><legend>Wells</legend>
+      <label class="row"><input type="checkbox" id="wl" checked> Well paths</label>
+      <label class="row"><input type="checkbox" id="pk" checked> Hugin well picks</label>
+    </fieldset>
+    <fieldset><legend>View</legend>
+      <div class="rng"><span>Vertical ×</span><input type="range" id="vx" min="1" max="10" step="0.5" value="3"><output id="vxo">3</output></div>
+      <button type="button" class="reset" id="reset">Reset view</button>
+    </fieldset>
+  </aside>
+</section>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="facts" id="facts"></div>
+<div class="cols">
+  <div>
+    <h2>Each well, left out and predicted from the others</h2>
+    <p class="small" id="cvnote"></p>
+    <div class="scroll"><table id="cvt"><thead><tr><th>Property</th><th>Cells</th><th>Spread</th><th>Kriged</th><th>Trend only</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div>
+    <h2>The grid ties the wells as well as the horizons do</h2>
+    <p class="small">Depth minus well pick, in metres; positive means deeper than the pick. Clean picks only: first crossing, not faulted, logged and reached. The 2013 Eclipse grid rows are a benchmark: that grid was not used to build this one.</p>
+    <div class="scroll"><table id="tbl"><thead><tr><th>Surface</th><th>Compared with picks</th><th>Picks</th><th>Median</th><th>Mean |error|</th><th>Max |error|</th></tr></thead><tbody></tbody></table></div>
+  </div>
+  <div style="grid-column:1/-1">
+    <h2>What is in the view</h2>
+    <ul>
+      <li>Grid (<code>src/build_grid.py</code>, tools in <code>resim.static.gridding</code>): vertical pillars every 50 m on a frame turned to the mean strike of the 2014 fault polygons, so most faults run along cell faces. Top and base are the 2014 Hugin Fm Top and Base horizons. Inside each fault gap of the 2014 polygons the horizon is blanked and refilled from the nearest node on either side, so a fault becomes a step at the middle of its gap; the cell faces it crosses are written as FAULTS. Layers: <span class="nz"></span> equal shares of the Hugin thickness, about 2 m at the median.</li>
+      <li>Model extent: columns whose Hugin top lies above 3,150 m (free-water level 3,120 m from the 15/9-19 A logs, plus 30 m of water leg), connected without crossing a fault to a column with an oil show: at least 2 m of net sand with SW &lt; 0.5 in the logs, or the perforations of a well that produced oil. Blocks fenced off by faults with no oil well are left out. FIPNUM numbers the fault blocks, 1 = largest.</li>
+      <li>Fault walls: the faces listed under FAULTS, from the higher top to the lower base of the two sides.</li>
+      <li>Properties (<code>src/property_model.py</code>, tools in <code>resim.static.kriging</code>) come only from the well logs: PHIF, KLOGH and VSH from the petrophysical interpretation (CPI). Each log sample goes into the cell that holds it; per cell, means are taken. Each property is a vertical trend (layer means from the wells) plus simple kriging of the residual in I, J, K space. Cells with log data keep their own values.</li>
+      <li>PORO: mean PHIF. PERMX = PERMY: arithmetic mean of KLOGH in the cell (flow along the layers); between wells, log10 K is a poro-perm transform of the kriged porosity plus a kriged residual, and the cell gets its expected K, 10^(estimate + ½ ln10 σ²), with σ the kriging SD. The median 10^estimate, shown as PERMX median, would put the field mean far below the logs'. PERMZ = PERMX × kv/kh, with kv/kh = harmonic / arithmetic KLOGH in the cell, kriged. NTG: share of net samples, net = PHIF ≥ 0.10 and VSH ≤ 0.5, the cutoff behind the CPI sand flag. SWL: a fit of SWIRR to log10 K in 15/9-19 A, the only well with an SWIRR log, applied to the median K.</li>
+      <li>Official 2014 depth horizons: Hugin Fm Top, Hugin Fm Base and BCU, thinned to a 37.5 m lattice.</li>
+      <li>Well paths below 2,600 m, in m below sea level (trajectory TVD minus the 54.9 m rig floor), and Hugin Top and Base picks from <code>Well_picks_Volve_v1.dat</code>.</li>
+    </ul>
+    <p class="small">Source: Equinor Volve data village. Depths in m TVD below MSL, coordinates ED50 UTM 31N.</p>
+  </div>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const status = $('#status'), view = $('#view');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLUE = ['#fbf8c4','#e3f2b0','#c2e6b0','#8fd3b9','#5bbfc2','#2fa2c4','#1f80b8','#225ea8','#253c96','#0c2268'];
+const RAMP = BLUE.map(h => new THREE.Color(h));
+// colour scales stretch from the 2.5th to the 97.5th percentile of the cells, so the variation shows
+const LOGF = v => { const k = 10 ** v; return k < 1 ? k.toFixed(2) : k < 10 ? k.toFixed(1) : Math.round(k).toLocaleString(); };
+const PROPS = {
+  poro:    {name:'Porosity (fraction)', fmt:v => v.toFixed(3)},
+  perm:    {name:'PERMX = PERMY, expected K (mD)', fmt:LOGF},
+  permmed: {name:'PERMX median, 10^kriged log10 K (mD)', fmt:LOGF},
+  permz:   {name:'PERMZ (mD)', fmt:LOGF},
+  ntg:     {name:'NTG (net: PHIF ≥ 0.10 and VSH ≤ 0.5)', fmt:v => v.toFixed(2)},
+  vsh:     {name:'VSH, shale volume (fraction)', fmt:v => v.toFixed(2)},
+  swl:     {name:'SWL, irreducible water saturation', fmt:v => v.toFixed(2)},
+  sd:      {name:'Porosity kriging SD (fraction); 0 at cells with log data', fmt:v => v.toFixed(3)},
+  depth:   {name:'Depth of cell top (m below MSL)', fmt:v => Math.round(v).toLocaleString()},
+  fip:     {name:'FIPNUM: fault block', ticks:['1','2','3','4','5','6','7'], cat:true},
+  none:    {name:'', ticks:[]}
+};
+const S = {faults:true, wellOnly:false, prop:'poro', k0:0, k1:27, cut:true, h:[false,false,false], clip:true, op:0.55, wells:true, picks:true, vx:3};
+
+function rampColor(t, out){
+  t = Math.min(1, Math.max(0, t)) * (RAMP.length - 1);
+  const i = Math.min(RAMP.length - 2, Math.floor(t));
+  return out.copy(RAMP[i]).lerp(RAMP[i+1], t - i);
+}
+function cssVar(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
+function resolved(n){ const d = document.createElement('span'); d.style.color = `var(${n})`; document.body.appendChild(d); const c = getComputedStyle(d).color; d.remove(); return new THREE.Color(c); }
+function dec(s, T){ const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); }
+
+async function load(){
+  const r = await fetch('model.json');
+  if (!r.ok) throw new Error('model.json: HTTP ' + r.status);
+  if (!r.body || !r.body.getReader) return r.json();
+  const rd = r.body.getReader(), parts = []; let got = 0;
+  for (;;){
+    const {done, value} = await rd.read(); if (done) break;
+    parts.push(value); got += value.length;
+    status.textContent = `Loading model… ${(got / 1e6).toFixed(1)} MB`;
+  }
+  const all = new Uint8Array(got); let o = 0; for (const p of parts){ all.set(p, o); o += p.length; }
+  status.textContent = 'Building geometry…';
+  return JSON.parse(new TextDecoder().decode(all));
+}
+
+load().then(start).catch(e => { status.textContent = 'Could not load the model: ' + e.message; });
+
+function start(D){
+  const M = D.meta, NX = M.nx, NY = M.ny, NZ = M.nz, NC = M.ncell, NXY = NX * NY;
+  const P = dec(D.pillars, Float32Array), COL = dec(D.col, Uint16Array);
+  const TOP = dec(D.top, Uint16Array), BOT = dec(D.bot, Uint16Array);
+  const CT = dec(D.colTop, Uint16Array), CB = dec(D.colBot, Uint16Array);
+  const LS = dec(D.layerStart, Int32Array), KR = D.kriged, U8 = n => dec(KR[n], Uint8Array);
+  const PORO = U8('poro'), PORON = U8('poroNet'), LOGK = U8('logk'), LOGKM = U8('logkMed'), LOGKZ = U8('logkz'), NTG = U8('ntg'), VSH = U8('vsh'), SWL = U8('swl'), SD = U8('sd'), FIP = U8('fipnum');
+  let CAT = [];
+  const WELLOF = new Int16Array(NC).fill(-1);
+  { const wc = dec(KR.wellCells, Uint32Array), wo = dec(KR.wellOf, Uint8Array); wc.forEach((c, n) => { WELLOF[c] = wo[n]; }); }
+  const zd = v => M.zref + v / 10;
+  const ZC = (M.zmin + M.zmax) / 2;
+  const K = new Uint8Array(NC);
+  for (let k = 0; k < NZ; k++) for (let c = LS[k]; c < LS[k+1]; c++) K[c] = k;
+  const AT = new Int32Array(NXY * NZ).fill(-1);
+  for (let c = 0; c < NC; c++) AT[K[c] * NXY + COL[c]] = c;
+  const JY = [0,0,1,1], IX = [0,1,1,0];
+
+  // corner q of cell c at depth z -> scene xyz (x east, y up, z south)
+  function vert(c, q, z, arr){ vertCol(COL[c], q, z, arr); }
+  function vertCol(col, q, z, arr){
+    const j = (col / NX) | 0, i = col - j * NX;
+    const p = ((j + JY[q]) * (NX + 1) + i + IX[q]) * 6;
+    const dz = P[p+5] - P[p+2], t = Math.abs(dz) > 1e-6 ? (z - P[p+2]) / dz : 0;
+    arr.push(P[p] + t * (P[p+3] - P[p]), -(z - ZC), -(P[p+1] + t * (P[p+4] - P[p+1])));
+  }
+
+  // ---------- three.js scene
+  const renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  view.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 10, 100000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = false;
+  scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.55); sun.position.set(-0.4, 1, 0.5); scene.add(sun);
+  const back = new THREE.DirectionalLight(0xffffff, 0.18); back.position.set(0.6, -0.3, -0.7); scene.add(back);
+  const G = new THREE.Group(); scene.add(G);
+
+  // ---------- model: exposed faces of the visible cells
+  const modelMat = new THREE.MeshLambertMaterial({vertexColors:true, side:THREE.DoubleSide});
+  let modelMesh = null, triCell = null;
+  const vis = c => { if (K[c] < S.k0 || K[c] > S.k1) return false; if (S.wellOnly) return WELLOF[c] >= 0; if (!S.cut) return true;
+    const col = COL[c], j = (col / NX) | 0, i = col - j * NX; return !(i < M.col && j < M.row); };
+  const SIDES = [[-1,0,[0,3],[1,2]], [1,0,[1,2],[0,3]], [0,-1,[0,1],[3,2]], [0,1,[3,2],[0,1]]];
+  const tmp = new THREE.Color(), plain = new THREE.Color('#c9c4bc');
+  const VAL = {
+    poro: c => PORO[c] / 255 * 0.3, perm: c => LOGK[c] / 255 * 6.5 - 2, permmed: c => LOGKM[c] / 255 * 6.5 - 2,
+    permz: c => LOGKZ[c] / 255 * 6.5 - 2, ntg: c => NTG[c] / 255, vsh: c => VSH[c] / 255, swl: c => SWL[c] / 255,
+    sd: c => SD[c] / 255 * 0.08, depth: c => (zd(TOP[c*4]) + zd(TOP[c*4+1]) + zd(TOP[c*4+2]) + zd(TOP[c*4+3])) / 4
+  };
+  const RANGE = {};
+  for (const [key, f] of Object.entries(VAL)){
+    const a = new Float32Array(NC); for (let c = 0; c < NC; c++) a[c] = f(c);
+    a.sort();
+    const lo = a[Math.floor(0.025 * (NC - 1))], hi = a[Math.ceil(0.975 * (NC - 1))];
+    RANGE[key] = [lo, hi > lo ? hi : lo + 1e-6];
+  }
+  function cellColor(c){
+    if (S.prop === 'none') return plain;
+    if (S.prop === 'fip') return tmp.copy(CAT[Math.min(FIP[c], 9) - 1] || plain);
+    const [lo, hi] = RANGE[S.prop];
+    return rampColor((VAL[S.prop](c) - lo) / (hi - lo), tmp);
+  }
+  function buildModel(){
+    const a = buildGeom(true);
+    if (modelMesh){ G.remove(modelMesh); modelMesh.geometry.dispose(); }
+    modelMesh = new THREE.Mesh(a.g, modelMat); G.add(modelMesh);
+    triCell = a.ids;
+  }
+  function buildGeom(colored){
+    const pos = [], col = [], ids = [];
+    const face = (c, q, zs) => {            // q: 4 corner ids, zs: 4 depths
+      const a = [];
+      for (let n = 0; n < 4; n++) vert(c, q[n], zs[n], a);
+      const cc = colored ? cellColor(c) : plain;
+      for (const n of [0,1,2,0,2,3]){ pos.push(a[n*3], a[n*3+1], a[n*3+2]); if (colored) col.push(cc.r, cc.g, cc.b); }
+      ids.push(c, c);
+    };
+    const diff = (A, ia, B, ib) => Math.abs(A[ia] - B[ib]) > 5;   // 0.5 m in dm units
+    for (let c = 0; c < NC; c++){
+      if (!vis(c)) continue;
+      const k = K[c], cl = COL[c], j = (cl / NX) | 0, i = cl - j * NX, t = c * 4;
+      const tz = [zd(TOP[t]), zd(TOP[t+1]), zd(TOP[t+2]), zd(TOP[t+3])];
+      const bz = [zd(BOT[t]), zd(BOT[t+1]), zd(BOT[t+2]), zd(BOT[t+3])];
+      const up = k > 0 ? AT[(k-1) * NXY + cl] : -1;
+      if (up < 0 || !vis(up) || [0,1,2,3].some(q => diff(BOT, up*4+q, TOP, t+q))) face(c, [0,1,2,3], tz);
+      const dn = k < NZ - 1 ? AT[(k+1) * NXY + cl] : -1;
+      if (dn < 0 || !vis(dn) || [0,1,2,3].some(q => diff(TOP, dn*4+q, BOT, t+q))) face(c, [3,2,1,0], [bz[3], bz[2], bz[1], bz[0]]);
+      for (const [di, dj, mine, theirs] of SIDES){
+        const ii = i + di, jj = j + dj;
+        const n = (ii < 0 || jj < 0 || ii >= NX || jj >= NY) ? -1 : AT[k * NXY + jj * NX + ii];
+        const open = n < 0 || !vis(n) || [0,1].some(m => diff(TOP, n*4+theirs[m], TOP, t+mine[m]) || diff(BOT, n*4+theirs[m], BOT, t+mine[m]));
+        if (!open) continue;
+        const [a, b] = mine;
+        if (Math.abs(bz[a] - tz[a]) < 0.01 && Math.abs(bz[b] - tz[b]) < 0.01) continue;
+        face(c, [a, b, b, a], [tz[a], tz[b], bz[b], bz[a]]);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    if (colored) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    return {g, ids:Int32Array.from(ids)};
+  }
+
+  // ---------- fault walls: every FAULTS face, from the higher top to the lower base of its two sides
+  const FF = dec(D.faults, Uint16Array);
+  const colHas = new Uint8Array(NXY); for (let c = 0; c < NC; c++) colHas[COL[c]] = 1;
+  const FSIDE = [[1,0,[1,2],[0,3]], [0,1,[3,2],[0,1]], [-1,0,[0,3],[1,2]], [0,-1,[0,1],[3,2]]];
+  const faultMat = new THREE.MeshLambertMaterial({color:0xb8321b, transparent:true, opacity:0.7, side:THREE.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2});
+  let faultMesh = null;
+  function buildFaults(){
+    if (faultMesh){ G.remove(faultMesh); faultMesh.geometry.dispose(); faultMesh = null; }
+    if (!S.faults) return;
+    const T = CT, B = CB, pos = [];
+    const cutCol = col => { const j = (col / NX) | 0, i = col - j * NX; return S.cut && i < M.col && j < M.row; };
+    for (const f of FF){
+      const col = f >> 2, [di, dj, mine, theirs] = FSIDE[f & 3];
+      const j = (col / NX) | 0, i = col - j * NX, ii = i + di, jj = j + dj;
+      const nb = (ii >= 0 && jj >= 0 && ii < NX && jj < NY) ? jj * NX + ii : -1;
+      const sides = [col, nb].filter(c => c >= 0 && colHas[c] && !cutCol(c));
+      if (!sides.length) continue;
+      const a = [];
+      for (let m = 0; m < 2; m++){
+        let zt = Infinity, zb = -Infinity, owner = -1, q = -1;
+        for (const c of sides){
+          const qq = c === col ? mine[m] : theirs[m];
+          const t = zd(T[c*4+qq]), b = zd(B[c*4+qq]);
+          if (t < zt) zt = t; if (b > zb) zb = b;
+          if (owner < 0){ owner = c; q = qq; }
+        }
+        const top = [], bot = []; vertCol(owner, q, zt, top); vertCol(owner, q, zb, bot); a.push(top, bot);
+      }
+      const [t0, b0, t1, b1] = a;
+      pos.push(...t0, ...t1, ...b1, ...t0, ...b1, ...b0);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.computeVertexNormals();
+    faultMesh = new THREE.Mesh(g, faultMat); faultMesh.renderOrder = 5; G.add(faultMesh);
+  }
+
+  // ---------- horizons
+  const HCOL = ['--top', '--base', '--bcu'];
+  const hor = D.horizons.map((h, n) => {
+    const Z = dec(h.z, Uint16Array), F = dec(h.foot, Uint8Array);
+    const foot = q => (F[q >> 3] >> (7 - (q & 7))) & 1;
+    const pos = new Float32Array(h.ni * h.nj * 3);
+    for (let a = 0; a < h.ni; a++) for (let b = 0; b < h.nj; b++){
+      const q = a * h.nj + b, z = Z[q] === 65535 ? ZC : zd(Z[q]);
+      pos[q*3] = h.origin[0] + a * h.di[0] + b * h.dj[0];
+      pos[q*3+1] = -(z - ZC);
+      pos[q*3+2] = -(h.origin[1] + a * h.di[1] + b * h.dj[1]);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.MeshLambertMaterial({color:resolved(HCOL[n]), transparent:true, opacity:S.op, side:THREE.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1});
+    const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2 + n; G.add(mesh);
+    const index = () => {
+      const idx = [];
+      const ok = q => Z[q] !== 65535 && (!S.clip || foot(q));
+      for (let a = 0; a < h.ni - 1; a++) for (let b = 0; b < h.nj - 1; b++){
+        const q = a * h.nj + b, r = q + h.nj;
+        if (ok(q) && ok(q+1) && ok(r) && ok(r+1)) idx.push(q, r, q+1, q+1, r, r+1);
+      }
+      g.setIndex(idx); g.computeVertexNormals();
+    };
+    return {mesh, mat, index, name:h.name};
+  });
+
+  // ---------- wells and picks
+  const wellMat = new THREE.MeshLambertMaterial({color:resolved('--ink')});
+  const wellGroup = new THREE.Group(); G.add(wellGroup);
+  const labels = $('#labels');
+  const wellTops = D.wells.map(w => {
+    const pts = w.pts.map(p => new THREE.Vector3(p[0], -(p[2] - ZC), -p[1]));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.max(8, pts.length * 2), 7, 6), wellMat);
+    wellGroup.add(tube);
+    const el = document.createElement('div'); el.className = 'wl'; el.textContent = w.name; labels.appendChild(el);
+    return {p:pts[0], el};
+  });
+  const picks = D.picks.filter(p => Number.isFinite(p.e));
+  const pickMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), new THREE.MeshLambertMaterial({color:0xffffff}), picks.length);
+  picks.forEach((p, n) => pickMesh.setColorAt(n, resolved(p.surface.endsWith('Top') ? '--top' : '--base').multiplyScalar(0.8)));
+  G.add(pickMesh);
+  const mtx = new THREE.Matrix4();
+  function placePicks(){
+    picks.forEach((p, n) => { mtx.makeScale(18, 18 / S.vx, 18).setPosition(p.e, -(p.tvdss - ZC), -p.n); pickMesh.setMatrixAt(n, mtx); });
+    pickMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  // ---------- render, labels, hover
+  let queued = false;
+  const proj = new THREE.Vector3();
+  function render(){
+    queued = false;
+    renderer.render(scene, camera);
+    const W = view.clientWidth, H = view.clientHeight;
+    for (const w of wellTops){
+      if (!S.wells){ w.el.style.display = 'none'; continue; }
+      proj.copy(w.p); proj.y *= S.vx; proj.project(camera);
+      const on = proj.z < 1 && Math.abs(proj.x) < 1 && Math.abs(proj.y) < 1;
+      w.el.style.display = on ? '' : 'none';
+      if (on) w.el.style.left = ((proj.x + 1) / 2 * W) + 'px', w.el.style.top = ((1 - proj.y) / 2 * H) + 'px';
+    }
+  }
+  const redraw = () => { if (!queued){ queued = true; requestAnimationFrame(render); } };
+  controls.addEventListener('change', redraw);
+
+  function setTheme(){
+    CAT = [1,2,3,4,5,6,7,8,9].map(n => resolved('--c' + n));
+    if (S.prop === 'fip' && modelMesh){ buildModel(); legend(); }
+    scene.background = resolved('--panel');
+    hor.forEach((h, n) => h.mat.color.copy(resolved(HCOL[n])));
+    wellMat.color.copy(resolved('--ink')); faultMat.color.copy(resolved('--fault'));
+    picks.forEach((p, n) => pickMesh.setColorAt(n, resolved(p.surface.endsWith('Top') ? '--top' : '--base').multiplyScalar(0.8)));
+    if (pickMesh.instanceColor) pickMesh.instanceColor.needsUpdate = true;
+    redraw();
+  }
+  const themeObs = new MutationObserver(setTheme);
+  themeObs.observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setTheme);
+
+  function resize(){
+    const W = view.clientWidth, H = view.clientHeight;
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix(); redraw();
+  }
+  const resizeObs = new ResizeObserver(resize); resizeObs.observe(view);
+
+  function home(){
+    const d = 4600;
+    camera.position.set(-0.55 * d, 0.62 * d, 0.75 * d);
+    controls.target.set(0, 0, 0); controls.update(); redraw();
+  }
+
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('#tip');
+  let hoverQ = false, lastEv = null;
+  function hover(){
+    hoverQ = false; const e = lastEv; if (!e) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const targets = [modelMesh]; if (S.picks) targets.unshift(pickMesh);
+    const hit = ray.intersectObjects(targets, false)[0];
+    if (!hit){ tip.style.display = 'none'; return; }
+    let html;
+    if (hit.object === pickMesh){
+      const p = picks[hit.instanceId], f = v => v == null ? 'off grid' : (v > 0 ? '+' : '') + v.toFixed(1) + ' m';
+      html = `<b>${esc(p.well)}</b> ${esc(p.surface)} pick${p.qlf ? ' (' + esc(p.qlf) + ')' : ''}<br>${p.tvdss.toFixed(1)} m below MSL<br>Horizon ${f(p.hor)} · our grid ${f(p.grid)}<br>2013 grid (benchmark) ${f(p.bench)}`;
+    } else {
+      const c = triCell[hit.faceIndex], cl = COL[c], j = (cl / NX) | 0, i = cl - j * NX, t = c * 4;
+      const ztop = (zd(TOP[t]) + zd(TOP[t+1]) + zd(TOP[t+2]) + zd(TOP[t+3])) / 4;
+      const fk = v => { const k = 10 ** (v / 255 * 6.5 - 2); return (k < 10 ? k.toFixed(2) : Math.round(k).toLocaleString()) + ' mD'; };
+      const fp = v => (v / 255 * 0.3).toFixed(3);
+      const w = WELLOF[c] >= 0 ? `<br>Log data from ${esc(KR.wellNames[WELLOF[c]])}` : `<br>Kriging SD ±${(SD[c] / 255 * 0.08).toFixed(3)}`;
+      const f2 = v => (v / 255).toFixed(2);
+      html = `<b>Cell I ${i+1}, J ${j+1}, K ${K[c]+1} · FIPNUM ${FIP[c]}</b><br>Porosity ${fp(PORO[c])} (net ${NTG[c] ? fp(PORON[c]) : '–'}) · NTG ${f2(NTG[c])} · VSH ${f2(VSH[c])}<br>PERMX ${fk(LOGK[c])} · PERMZ ${fk(LOGKZ[c])}<br>SWL ${f2(SWL[c])}${w}<br>Top ${Math.round(ztop).toLocaleString()} m below MSL`;
+    }
+    tip.innerHTML = html; tip.style.display = 'block';
+    const vr = view.getBoundingClientRect();
+    tip.style.left = Math.min(e.clientX - vr.left + 14, vr.width - tip.offsetWidth - 8) + 'px';
+    tip.style.top = Math.min(e.clientY - vr.top + 14, vr.height - tip.offsetHeight - 8) + 'px';
+  }
+  renderer.domElement.addEventListener('pointermove', e => { lastEv = e; if (!hoverQ){ hoverQ = true; requestAnimationFrame(hover); } });
+  renderer.domElement.addEventListener('pointerleave', () => { lastEv = null; tip.style.display = 'none'; });
+
+  // ---------- controls
+  function legend(){
+    const p = PROPS[S.prop];
+    $('#ramp').style.display = S.prop === 'none' ? 'none' : '';
+    $('#rampName').textContent = p.name;
+    $('#rampBar').style.background = p.cat
+      ? `linear-gradient(90deg,${CAT.map((c, n) => `#${c.getHexString()} ${n / CAT.length * 100}% ${(n + 1) / CAT.length * 100}%`).join(',')})`
+      : `linear-gradient(90deg,${BLUE.join(',')})`;
+    $('#rampTicks').className = 'ticks' + (p.cat ? ' cat' : '');
+    let ticks = p.ticks || [];
+    if (RANGE[S.prop]){ const [lo, hi] = RANGE[S.prop]; ticks = [lo, (lo + hi) / 2, hi].map(p.fmt); }
+    $('#rampTicks').innerHTML = ticks.map(t => `<span>${esc(t)}</span>`).join('');
+    $('#rampName').textContent = p.name + (RANGE[S.prop] ? '; 2.5–97.5 % of cells' : '');
+  }
+  function apply(rebuild){
+    G.scale.y = S.vx;
+    hor.forEach((h, n) => { h.mesh.visible = S.h[n]; h.mat.opacity = S.op; });
+    wellGroup.visible = S.wells; pickMesh.visible = S.picks;
+    placePicks();
+    if (rebuild){ buildModel(); buildFaults(); }
+    legend(); redraw();
+  }
+  document.querySelectorAll('#prop button').forEach(b => b.addEventListener('click', () => {
+    S.prop = b.dataset.p;
+    document.querySelectorAll('#prop button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    apply(true);
+  }));
+  $('#wo').addEventListener('change', e => { S.wellOnly = e.target.checked; apply(true); });
+  const k0 = $('#k0'), k1 = $('#k1');
+  function layers(src){
+    let a = +k0.value, b = +k1.value;
+    if (a > b){ if (src === k0) k1.value = b = a; else k0.value = a = b; }
+    $('#k0o').textContent = a; $('#k1o').textContent = b; S.k0 = a - 1; S.k1 = b - 1;
+    clearTimeout(layerTimer); layerTimer = setTimeout(() => apply(true), 140);
+  }
+  let layerTimer = 0;
+  k0.addEventListener('input', () => layers(k0)); k1.addEventListener('input', () => layers(k1));
+  $('#fw').addEventListener('change', e => { S.faults = e.target.checked; buildFaults(); redraw(); });
+  $('#cut').addEventListener('change', e => { S.cut = e.target.checked; apply(true); });
+  [0,1,2].forEach(n => $('#h' + n).addEventListener('change', e => { S.h[n] = e.target.checked; apply(false); }));
+  $('#clip').addEventListener('change', e => { S.clip = e.target.checked; hor.forEach(h => h.index()); apply(false); });
+  $('#op').addEventListener('input', e => { S.op = e.target.value / 100; $('#opo').textContent = e.target.value + '%'; apply(false); });
+  $('#wl').addEventListener('change', e => { S.wells = e.target.checked; apply(false); });
+  $('#pk').addEventListener('change', e => { S.picks = e.target.checked; apply(false); });
+  $('#vx').addEventListener('input', e => { S.vx = +e.target.value; $('#vxo').textContent = S.vx; apply(false); });
+  $('#reset').addEventListener('click', home);
+
+  // ---------- figures and table from the picks
+  const clean = picks.filter(p => p.obs === 1 && !p.qlf);
+  const stat = (surf, key) => {
+    const d = clean.filter(p => p.surface === surf && p[key] != null).map(p => p[key]).sort((a, b) => a - b);
+    const m = d.length % 2 ? d[(d.length - 1) / 2] : (d[d.length/2 - 1] + d[d.length/2]) / 2;
+    return {n:d.length, med:m, mean:d.reduce((s, v) => s + Math.abs(v), 0) / d.length, max:Math.max(...d.map(Math.abs))};
+  };
+  const rows = [['Hugin Fm Top','Our grid top','grid'], ['Hugin Fm Top','Seismic horizon','hor'], ['Hugin Fm Top','Benchmark: 2013 Eclipse grid','bench'],
+                ['Hugin Fm Base','Our grid base','grid'], ['Hugin Fm Base','Seismic horizon','hor'], ['Hugin Fm Base','Benchmark: 2013 Eclipse grid','bench']]
+    .map(([s, l, k]) => ({s, l, ...stat(s, k)}));
+  const f1 = v => (v > 0 ? '+' : '') + v.toFixed(1);
+  $('#tbl tbody').innerHTML = rows.map(r => `<tr><td>${esc(r.s)}</td><td>${esc(r.l)}</td><td class="num">${r.n}</td><td class="num">${f1(r.med)} m</td><td class="num">${r.mean.toFixed(1)} m</td><td class="num">${r.max.toFixed(1)} m</td></tr>`).join('');
+  const PS = KR.summary;
+  const PLAB = {poro:'Porosity', ntg:'NTG', vsh:'VSH', poro_net:'Net porosity', logk_median:'log10 PERMX', logk_net:'log10 net PERMX', lkvkh:'log10 kv/kh (PERMZ / PERMX)'};
+  $('#cvt tbody').innerHTML = Object.entries(PLAB).filter(([k]) => PS.cvsum[k]).map(([k, l]) => { const r = PS.cvsum[k];
+    return `<tr><td>${esc(l)}</td><td class="num">${r.n}</td><td class="num">${r.spread.toFixed(3)}</td><td class="num">${r.kriged.toFixed(3)}</td><td class="num">${r.trend == null ? '–' : r.trend.toFixed(3)}</td></tr>`; }).join('');
+  $('#cvnote').textContent = `Each well's cells estimated from the other ${PS.nwells - 1} wells: RMSE at those cells, kriged and with the vertical trend alone. Spread is the standard deviation of the upscaled well values: the error of using one field-wide average.`;
+  const GS = KR.grid, MS = PS.means;
+  document.querySelectorAll('.nz').forEach(e => { e.textContent = NZ; });
+  $('#facts').innerHTML = [
+    [NC.toLocaleString(), `active cells: ${GS.nx} × ${GS.ny} columns of ${GS.dx} m, ${NZ} layers; ${GS.active_columns.toLocaleString()} columns in ${GS.fault_blocks} fault blocks`],
+    [rows[0].mean.toFixed(0) + ' m', `mean miss of our grid top at ${rows[0].n} clean Hugin Top picks (seismic horizon: ${rows[1].mean.toFixed(0)} m)`],
+    [MS.poro_bulk_weighted.toFixed(3), `mean porosity, weighted by cell volume; NTG ${MS.ntg.toFixed(2)}`],
+    [Math.round(MS.k_arith_cells) + ' mD', `mean PERMX over the cells (logs: ${Math.round(MS.k_arith_log_cells)} mD; median-only kriging: ${Math.round(MS.k_median_geo)} mD geometric)`],
+    [PS.cvsum.poro.kriged.toFixed(3), `porosity RMSE at left-out wells, kriged (trend alone: ${PS.cvsum.poro.trend.toFixed(3)}); between wells the trend carries the model`]
+  ].map(([v, l]) => `<div class="fact"><div class="v">${v}</div><div class="l">${esc(l)}</div></div>`).join('');
+
+  hor.forEach(h => h.index());
+  setTheme(); resize(); home(); apply(true);
+  status.style.display = 'none';
+}
+}
+</script>
+</body>
+</html>
