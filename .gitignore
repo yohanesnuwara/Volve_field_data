@@ -155,3 +155,8 @@ $RECYCLE.BIN/
 
 # Local secrets
 .env
+
+# Volve Eclipse static-model inputs (large; re-download from the Volve volume)
+input_data/reservoir_model/
+output_data/
+input_data/horizons/

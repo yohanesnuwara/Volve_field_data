@@ -1,0 +1,52 @@
+# Every value the Volve model build uses that is not read straight from a data file.
+# Each entry: value, unit, source (document / file and where in it), and status:
+#   data      read or derived from Volve raw data (logs, reports, interpretations)
+#   choice    a modelling choice (resolution, margins); no data decides it, the reason is given
+#   assumed   a number that should come from data but none was found yet (where we looked is given)
+# Nothing here comes from Volve's own reservoir or simulation models (they are the benchmark only).
+
+# ---------------------------------------------------------------- step 1: grid
+fwl_tvdss:
+  value: 3120.0
+  unit: m TVDSS
+  status: data
+  source: >-
+    15/9-19 A CPI (input_data/ppinterp, SW curve): oil to ~3100 m, transition 3100-3125 m, water from
+    3125 m; free-water level taken at 3120 m. Open conflict: the F-4 MDT sampled water at 3027-3030 m
+    (input_data/dynamic/f4_mdt_2008.csv), so F-4's block may have a shallower contact.
+water_leg_margin:
+  value: 30.0
+  unit: m
+  status: choice
+  source: >-
+    Columns whose Hugin top is above fwl_tvdss + this margin are modelled, so the transition zone and a
+    strip of water leg are in the grid; the aquifer beyond is an analytical aquifer.
+grid_dx:
+  value: 50.0
+  unit: m
+  status: choice
+  source: Lateral cell size of the property (fine) grid; four seismic lattice nodes (12.5 m) per cell.
+grid_dy:
+  value: 50.0
+  unit: m
+  status: choice
+  source: As grid_dx.
+target_layer_thickness:
+  value: 2.0
+  unit: m
+  status: choice
+  source: >-
+    Proportional layers between Hugin top and base; nz = median Hugin thickness in the model / this.
+    The CPI logs' porosity changes over 1-3 m (vertical variogram ranges of a few metres), so 2 m
+    keeps the layering the logs resolve.
+min_column_thickness:
+  value: 0.1
+  unit: m
+  status: choice
+  source: Columns where Hugin top and base (nearly) cross are inactive.
+grid_azimuth:
+  value: from_fault_polygons
+  status: data
+  source: >-
+    The j axis of the grid follows the length-weighted mean strike of the 2014 Hugin Top fault polygons
+    (input_data/horizons/2014_Volve_Hugin_Top.dat), so most faults run along cell faces.

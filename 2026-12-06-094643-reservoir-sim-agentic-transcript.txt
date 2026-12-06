@@ -1,0 +1,782 @@
+ ▐▛███▛█   Claude Code v2.1.336
+▝▜██████▀  Opus 5.5 · Claude Enterprise
+ ▝▝   ▝▝   ~/Codes/engineering-toolbox
+
+
+⏺ The data export is done and matches the log. Next I'm writing the 20-sheet
+  page with the shared 3D viewer and the curve charts.
+
+⏺ Write(projects/aerfugl/pages/hm_story/index.html)
+  ⎿  Wrote 1209 lines to projects/aerfugl/pages/hm_story/index.html
+      1 <title>Ærfugl History Match Story</title>
+      2 <meta name="claude:viewport-fit-sides" content="cover">
+      3 <link rel="preconnect" href="https://fonts.googleapis.com">
+      4 <link rel="preconnect" href="https://fonts.gstatic.com" crossorig
+        in>
+      5 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?fa
+        mily=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Condense
+        d:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,6
+        00;1,400&display=swap">
+      6 <style>
+     … +1203 lines (ctrl+o to expand)
+  ⎿  Referenced file projects/aerfugl/pages/hm_story/index.html
+  ⎿  Read projects/aerfugl/scripts/build_story_data.py (165 lines)
+  ⎿  Referenced file ../artifacts/meg-swarm-story/index.html
+  ⎿  Referenced file projects/aerfugl/model/SIMULATION_LOG.md
+  ⎿  Read ../../.claude/projects/-Users-yohanesnuwara-Codes-engineering-toolbox/
+     memory/aerfugl-field-project.md (78 lines)
+  ⎿  Skills restored (dataviz)
+
+⏺ The page is written. Before publishing I'll check that the keys the page reads
+  exist in the data file and that the scripts parse.
+
+  Ran 1 shell command · 1 failed (ctrl+o to expand)
+
+⏺ Node isn't on the PATH here. I'll look for another JS runtime or a local
+  Chrome to render the page and check it.
+
+  Listed 1 directory (ctrl+o to expand)
+
+⏺ No browser or JS runtime is installed. I'll check the syntax with esprima and
+  then try a headless Chromium through Playwright, with the page served on
+  localhost.
+
+  Ran 2 shell commands · 1 failed (ctrl+o to expand)
+
+⏺ The nav script threw before it set window.__deck. I'll capture the console
+  errors.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Port 8765 is already in use by another local server (the "Engineering
+  workbench"). I'll switch to a free port.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ It renders with no errors; the only warnings are WebGL performance notes. The
+  title mojibake happens only because the local file has no charset meta; I'll
+  add one anyway. Now the screenshots.
+
+  Read 3 files (ctrl+o to expand)
+
+⏺ The 3D and tables work. Two fixes so far: add the charset meta, and pull the
+  iso camera back because the south end (M01, L01) is cropped. Next I'll check
+  the other sheets.
+
+  Read 4 files (ctrl+o to expand)
+
+⏺ Most of the report checks out; I'm now comparing initial and final water
+  saturation in Zone 3 on sheet 12 to confirm the up-dip movement claim before
+  publishing. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Mean Sw is high only because the water-leg cells are included, and just 73
+  Zone 3 cells change by more than 0.05 against 331 in Zones 1–2, so the
+  "sideways, not up from below" headline isn't clearly backed by this map. I'm
+  checking the changes by layer and near the wet wells before rewording it. 
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The water rises in both zones, with Zones 1–2 taking more overall, which
+  matches the answer key at the wells. I'm rewording the sheet 12 headline,
+  dropping my wrong "Zones 1–2 stay immobile" line, and adding a "Sw change
+  since start" colour with the camera, charset and label fixes. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Re-rendering the changed sheets and the ones I haven't checked yet.
+
+  Read 11 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Four layout fixes remain: sheet 1's viewer crops the south end, the title is
+  tight, the flow arrows on sheet 15 are stray, and the tables on sheets 3 and
+  18 need top alignment. I'm also checking the odd "3-G=1 H" label. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The name is plain ASCII. The "=" is just a well tube passing behind the label.
+  Applying the layout fixes:
+
+  Read 2 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Both sheets look right now. Publishing as a private artifact with the data
+  file and the two seismic images.
+
+⏺ Artifact("projects/aerfugl/pages/hm_story/index.html")  ⎿  Created ⧉ https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+
+⏺ I'll log the artifact in the simulation log, following the format of the
+  existing entries.
+
+  Searched for 1 pattern, ran 1 shell command (ctrl+o to expand)
+
+⏺ I've published the story as a private artifact: ⧉
+  https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+
+  It has 20 sheets in the MEG Topside Case format (drawing-sheet title blocks,
+  numbered nav, a Sources button):
+
+  Section: Start
+  Sheets: Title with a 3D of the final model and the key numbers (misfit 5.9 →
+    0.82; water 0 → 348 of 667 kSm3; condensate 1.5 → 5.2 against 4.96 MSm3;
+    pressure tests 7.5 bar RMS). Then the field and the loop: data → static
+    version → round → ES-MDA → diagnose → ask for data.
+  ────────────────────────────────────────
+  Section: Data
+  Sheets: The 9 deliveries in order and what each one changed; the seismic
+    (your Lysing height map and the M-1 AH / L-1 H section); logs, cores,
+    where the water enters, and the formation tests.
+  ────────────────────────────────────────
+  Section: Static model in 3D
+  Sheets: Six versions: v1, v2, v5, v7–v8, v9, v10–v11. Each sheet has a 3D
+    view with buttons to switch version, colour (depth, gross, NTG, perm, Swi,
+    zones) and overlays (wells, faults, contacts as see-through sheets), plus
+    what changed, what the rounds found and what I learned. Then the hm19
+    result by year, with a slider. Then the rejected versions (v3, v4, v6, v9)
+    and scenarios A–F.
+  ────────────────────────────────────────
+  Section: Match
+  Sheets: Misfit for every round, with the static versions underneath and
+    markers where the matched data changed. Interactive curve charts for
+    condensate, BHP and water (any well, any round), the pressure-test table,
+    and a water table by round.
+  ────────────────────────────────────────
+  Section: Changes
+  Sheets: Assumptions at the start and now, each with the fact that moved it;
+    the 19 resim changes with their Eclipse equivalents.
+  ────────────────────────────────────────
+  Section: Lessons
+  Sheets: Seven lessons, what's still not matched, and the data that would
+    help next.
+
+  A correction on sheet 12. When I checked the hm19 saturation maps for that
+  sheet, my earlier summary didn't hold up. I had said Zones 1–2 stay at their
+  initial water saturation. They don't: 331 of 2,544 cells gain more than 0.05,
+  mostly in the top layer on the down-dip side. The sheet now shows only what
+  the model does at the wet wells:
+
+  ┌──────┬─────────────────┬────────────────────┐
+  │ Well │ Sw rise, Zone 3 │ Sw rise, Zones 1–2 │
+  ├──────┼─────────────────┼────────────────────┤
+  │ D04  │ +0.49           │ +0.20              │
+  ├──────┼─────────────────┼────────────────────┤
+  │ M01  │ +0.24           │ +0.06              │
+  ├──────┼─────────────────┼────────────────────┤
+  │ L01  │ +0.13           │ +0.02              │
+  ├──────┼─────────────────┼────────────────────┤
+  │ G01  │ 0.00            │ +0.55              │
+  └──────┴─────────────────┴────────────────────┘
+
+  It opens on a "Sw change since the start" view so the movement is visible.
+
+  The page has no browser errors and I checked each sheet by eye. I logged the
+  page and this check in model/SIMULATION_LOG.md.
+
+  The page holds confidential field data and only you can open the link. Before
+  you share it with anyone, check it against Erik's licence cover.
+
+  You haven't answered my earlier question: should I add a line to slide 2 of
+  the Skarv MEG Swarm Story saying the agent also chooses where the pump sits?
+
+✻ Baked for 17m 43s · done Tuesday 7:27 PM
+
+❯ the vertical is too exaggerated [Image #18] do u refer to our previous        
+  artifact ?                                                                    
+  https://claude.ai/artifact/395rM7nC6yc1G7tuhB1oQc?sk=hJV24sczaiUWEDVfgtvO5g   
+  ⎿  [Image #18]
+
+⏺ I'll read the earlier artifact to see how it drew the grid.
+
+⏺ Artifact(read https://claude.ai/artifact/395rM7nC6yc1G7tuhB1oQc)
+  ⎿  Received 4.9MB (200 OK)
+
+⏺ That page uses Plotly, with a vertical-exaggeration slider defaulting to 80×.
+  I'll look at how it builds the blocks and its camera.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I built a separate three.js story viewer rather than reusing the earlier page,
+  and I'm rebuilding its 3D to match that page: real map orientation with a
+  north arrow, corner-point cells, your default view B from the WSW, and a
+  vertical slider defaulting to 15×. Adding the grid angle to the data first. 
+  · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now I'll replace the 3D viewer section of the page.
+
+  Read 5 files, ran 2 shell commands (ctrl+o to expand)
+
+⏺ The new viewer matches the earlier page: map orientation, continuous
+  corner-point surface, edges, view B, and ×15 with a slider. Publishing the
+  update to the same link.
+
+⏺ Artifact("projects/aerfugl/pages/hm_story/index.html")
+  ⎿  Updated ⧉ https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+
+⏺ No, the first version didn't use that page. I built a separate 3D viewer for
+  the deck: the grid was turned to its own frame, each column was a separate
+  box, and the vertical scale was fixed at 30×. That's why the cells looked like
+  towers when you turned the model.
+
+  I've rebuilt the 3D on every sheet the way the earlier page (395rM7…) does it.
+  The update is at the same link: ⧉
+  https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+
+  - Map orientation: east and north as on a map, with a north arrow on the grid
+    and the water side labelled.
+  - Corner-point cells: columns next to each other share their corner depths, so
+    the top surface is continuous, with cell edges drawn (you can turn the
+    edges off).
+  - Default view: your view B from the earlier page, from the west-south-west
+    looking east with north on the left. Top and side views are still on the
+    buttons.
+  - Vertical scale: 15× by default, with a slider from 5× to 60× on every 3D
+    sheet. The earlier page used 80× for the flat well-top models and 25× for
+    the seismic ones. I kept one scale for all versions so you can see v9 and
+    v10's 230 m of relief against v1–v8's 80 m. Tell me if you'd rather start
+    lower.
+
+  The hm19 result sheet uses the same cells, so the water change by layer and
+  year now shows on the continuous surface. I rendered the six 3D sheets and
+  checked them; nothing else on the page changed.
+
+  Your question about slide 2 of the Skarv MEG Swarm Story is still open: should
+  I add a line saying the agent also chooses where the pump sits?
+
+✻ Churned for 4m 53s · done Tuesday 7:33 PM
+
+※ recap: You asked for a slide-deck artifact on the Ærfugl static model and history match. I rebuilt its 3D like your earlier results page (map orientation, continuous cells, 15× vertical with a slider) and republished it to the same link. Next, tell me if the vertical scale looks right.
+
+❯ if people see the slides they will be catched into so much details rather     
+  than the story . the details are good i like it but it doesnt tell the story  
+  how version goes to another, how we try to improve the match in each model    
+  version. rather than u separate the discussion of the match and rservoir      
+  simulation changes in separate part why not you merge it? but it is ok to     
+  have slide in separate part showing the curves too like now, i like it. but u 
+  add the element of story.                                                     
+
+⏺ You're right. The page is ordered by topic (data, versions, match, changes),
+  so the thread from one version to the next gets lost in the detail. I'll
+  restructure it as a story in seven chapters, one per model version. Each
+  chapter reads the same way:
+
+  where we were (the curve we couldn't match) → what we learned (the fact we
+  asked for) → what we changed (tagged static / simulator / fluid / assumption /
+  match setup) → what the match did (a small before/after chart of the curve
+  that moved) → next (the problem it exposed, which leads into the next
+  chapter).
+
+  The 3D sits beside each chapter, and a journey strip at the top shows where
+  you are. Your curve sheets stay as their own part, and the detail sheets
+  (data, seismic, logs, assumptions, resim) move to an evidence and reference
+  section at the end.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Writing the story sheet and the seven chapters.
+
+⏺ Write(/private/tmp/claude-501/-Users-yohanesnuwara-Codes-engineering-toolbox/5
+       d0720d8-76c5-4a93-bb4c-713e0abf6397/scratchpad/chapters.html)
+  ⎿  Wrote 242 lines to
+     /private/tmp/claude-501/-Users-yohanesnuwara-Codes-engineering-toolbox
+     /5d0720d8-76c5-4a93-bb4c-713e0abf6397/scratchpad/chapters.html
+       1 <!-- STORY ON ONE SHEET -->
+       2 <section class="slide" data-sec="The story" data-g="Story" id="s
+         tory">
+       3   <div class="head">
+       4     <p class="eyebrow">The story on one sheet</p>
+       5     <h2>Seven model versions; each one fixed the problem the las
+         t one exposed</h2>
+       6   </div>
+       7   <div class="body" style="grid-template-columns:1fr;grid-templa
+         te-rows:auto auto 1fr;gap:18px">
+     … +235 lines (ctrl+o to expand)
+
+⏺ Next, the composer: CSS, the new sheet order, the journey and arc navigation,
+  mini charts and the GIIP bars.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the curve chart gets a compact mode for the chapters: before in steel,
+  after in amber, starting when the well came on stream.
+
+  Read 6 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ M01's BHP barely changes between hm17 and hm19, so chapter 7's "after" curve
+  is weak; G01 water (0 → 81 of 78 kSm3) carries the change. I'm checking the
+  figures quoted in chapters 2 and 4 next. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Chapter 2's pre-hm7 condensate was 1.3 MSm3, not 1.5, and A01's water is 71
+  kSm3 against 40 measured, so "the right size" overstates it. Chapter 4's
+  numbers are correct; I'm fixing both chapter texts, switching chapter 7 to the
+  G01 water curve, and labelling the GIIP axis next. · summary
+
+  Read 3 files, ran 1 shell command (ctrl+o to expand)
+
+⏺ Chapter 7 will note that G01's cumulative matches (81 of 78 kSm3) while the
+  model's water comes from 2022, a year before the measured step. I'm also
+  fixing a cross-reference on the method sheet, then publishing. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Artifact("projects/aerfugl/pages/hm_story/index.html")
+  ⎿  Updated ⧉ https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've restructured the page so it reads as a story of how each model version
+  led to the next. It's updated at the same link: ⧉
+  https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj
+
+  New order (22 sheets)
+
+  ┌───────────┬─────────────────────────────────────────────────────────────┐
+  │   Part    │                           Sheets                            │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │ Start     │ Title, then the field and the method                        │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │           │ The whole story on one sheet, the seven chapters, then an   │
+  │ The story │ epilogue (where the water goes) and the detours (rejected   │
+  │           │ versions and scenarios)                                     │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │ The       │ Your interactive sheets, unchanged: misfit, condensate,     │
+  │ curves    │ pressure, water                                             │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │ Evidence  │ Data deliveries, seismic, logs and tests                    │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │ Reference │ Assumptions, then the resim changes                         │
+  ├───────────┼─────────────────────────────────────────────────────────────┤
+  │ End       │ Lessons                                                     │
+  └───────────┴─────────────────────────────────────────────────────────────┘
+
+  Story sheet. It shows the seven chapters as a row, each with its problem, its
+  fix and its misfit:
+
+  Pressure → Condensate → Faults and contact → Zone 3 → Seismic, failed →
+  Seismic, fixed → Pressure tests
+
+  Clicking a chapter opens it.
+
+  Each chapter has the 3D of that version on the left and the same five steps on
+  the right:
+  1. Where we were: the curve the model couldn't match.
+  2. What we learned: the fact we asked for.
+  3. What we changed: the static model, resim and assumption changes merged into
+     one list. Each line is tagged static, resim, fluid, assumption or match,
+     with the Eclipse keyword where there is one.
+  4. What the match did: the key numbers and a small chart of the curve that
+     moved, with the round before in steel and the round after in amber against
+     the measured dots. Chapter 5 shows gas in place by version against the gas
+     produced, since no round ran on v9.
+  5. Next: the problem this chapter exposed, which opens the next one.
+
+  A strip under each chapter's title shows where you are among the seven, and
+  you can jump between them from it.
+
+  Corrections to my earlier summary, found while writing the chapters (both also
+  noted in the simulation log):
+  - A01, hm6–hm7: I had said the water was "the right size". It's 71 kSm3
+    against 40 measured, so the page now says A01 makes formation water for the
+    first time.
+  - G01, hm19: the total matches (81 of 78 kSm3), but the model makes the water
+    from 2022, a year before the measured step in 2023. Chapter 7's chart shows
+    this and the text says it.
+
+✻ Crunched for 6m 17s · done Tuesday 8:02 PM
+
+※ recap: You're building a private artifact that tells the Ærfugl history-match story, and it's now restructured into seven chapters, one per model version, with flatter 3D. Next: you look through it and tell me what to change.
+
+❯ where is the html source                                                      
+
+⏺ The page source is projects/aerfugl/pages/hm_story/index.html, inside the repo
+  at:
+
+  /Users/yohanesnuwara/Codes/engineering-toolbox/projects/aerfugl/pages/hm_story
+  /index.html
+
+  That folder also holds the files the page loads:
+
+  ┌─────────────────────────┬────────────────────────────────────────────────┐
+  │          File           │                   What it is                   │
+  ├─────────────────────────┼────────────────────────────────────────────────┤
+  │                         │ All the model data the 3D and charts read:     │
+  │ story_data.json         │ static versions, wells, history, round curves, │
+  │                         │  hm19 maps                                     │
+  ├─────────────────────────┼────────────────────────────────────────────────┤
+  │ img/height_map.jpg      │ The Lysing height map from the seismic slides  │
+  ├─────────────────────────┼────────────────────────────────────────────────┤
+  │ img/section_m01_l01.jpg │ The seismic section through M-1 AH and L-1 H   │
+  └─────────────────────────┴────────────────────────────────────────────────┘
+
+  story_data.json is generated by projects/aerfugl/scripts/build_story_data.py.
+  To rebuild it, run:
+
+  uv run --no-project --python 3.12 --with numpy python 
+  projects/aerfugl/scripts/build_story_data.py
+
+  To view it locally, serve the folder rather than opening the file directly,
+  because the page fetches the JSON:
+
+  python3 -m http.server 8793 -d projects/aerfugl/pages/hm_story
+
+  Then open http://127.0.0.1:8793/.
+
+  The folder is git-ignored with the rest of projects/, so it stays out of
+  commits. The version from before the chapter restructure is saved at
+  /private/tmp/claude-501/-Users-yohanesnuwara-Codes-engineering-toolbox/5d0720d
+  8-76c5-4a93-bb4c-713e0abf6397/scratchpad/index_v2_backup.html. That's in the
+  session scratchpad and may be cleared.
+
+✻ Sautéed for 5s · done Tuesday 8:06 PM
+
+❯ ok can make a copy in a zip file contain the artifact html and its            
+  dependencies, into Downloads folder                                           
+
+⏺ I'll package the folder. Opened by double-click, the page can't fetch
+  story_data.json, so I'll also add a standalone copy with the data built in.
+
+  Did not run 1 call (ctrl+o to expand)
+  ⎿  $ cd /Users/yohanesnuwara/Codes/engineering-toolbox/projects/aerfugl/pages && STAGE=/private/tmp/claude-501/-Users-yohanesnuwara-Codes-engineering-toolbox/5d0720d8-76c5-4a93-bb4c-713e0abf6397/scratchpad/zip/aerfugl_hm_story && rm -rf "$(dirname $STAGE)" && mkdir -p "$STAGE/img" && cp hm_story/index…
+  ⎿  Not run · permission denied
+     │ Reason: Permission for this command was denied by a built-in Claude Code safety check
+
+⏺ I'll redo it without the removal, using a fresh staging folder with a literal
+  path.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Before handing it over, I'll open the standalone copy straight from disk to
+  check it works by double-click.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The zip is in your Downloads folder:
+  /Users/yohanesnuwara/Downloads/aerfugl_hm_story_2026-12-01.zip (2.2 MB
+  unpacked).
+
+  It unpacks to an aerfugl_hm_story/ folder:
+
+  ┌─────────────────┬────────────────────────────────────────────────────────┐
+  │      File       │                       What it is                       │
+  ├─────────────────┼────────────────────────────────────────────────────────┤
+  │ standalone.html │ Double-click to open. The data is built into the page, │
+  │                 │  so it works straight from disk.                       │
+  ├─────────────────┼────────────────────────────────────────────────────────┤
+  │                 │ The same page as published. It loads story_data.json,  │
+  │ index.html      │ so it only works when the folder is served, e.g.       │
+  │                 │ python3 -m http.server 8000 inside the folder.         │
+  ├─────────────────┼────────────────────────────────────────────────────────┤
+  │ story_data.json │ The model data behind the 3D views and charts.         │
+  ├─────────────────┼────────────────────────────────────────────────────────┤
+  │ img/            │ The two seismic images.                                │
+  ├─────────────────┼────────────────────────────────────────────────────────┤
+  │ README.txt      │ How to open it, and a note that it holds confidential  │
+  │                 │ licence data.                                          │
+  └─────────────────┴────────────────────────────────────────────────────────┘
+
+  I opened standalone.html from disk in a headless browser: the 3D and the
+  chapter charts load with no errors.
+
+  Both pages still need internet for the fonts and the 3D library. The zip
+  contains the field data, so check Erik's licence cover before you send it to
+  anyone.
+
+✻ Cogitated for 42s · done Tuesday 8:13 PM
+
+※ recap: You asked for a story-style artifact of how the Ærfugl static model and history match evolved, and a zip of it is now in Downloads (aerfugl_hm_story_2026-12-01.zip). Next, open standalone.html to check it, and check Erik's licence cover before sharing it.
+
+⏺ Automatic replies were not resumed for 
+  https://claude.ai/artifact/1eQVmAT9UFMq4DkAfDgGjj, 
+  https://claude.ai/artifact/2W1zfmpZZDsTsoeJ6fwfyV and 2 more — 
+  switching conversations inside a session doesn't bring comment 
+  monitors back. Publish the Artifact again, or ask Claude to watch it, 
+  to turn its replies back on.
+
+❯ hi, given we have the reservoir simulator in this engineering-toolbox can you 
+  copy (or archive) the reservoir simulators (all scripts) that you use for     
+  the latest (including history matching script, probabilistic ensemble etc)    
+  into main branch or simple_reservoir_sim repo? do not miss anything           
+  ⎿  12 skills available
+
+⏺ I'll start by checking what the simulator is made of and where the
+  simple_reservoir_sim repo is, before copying anything.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ There's a local simple_reservoir_sim repo. I'll look at what it holds and how
+  it relates to resim in the toolbox.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ simple_reservoir_sim is a plain local folder, not a git repo, and its README
+  describes resim, which now lives in the toolbox as simulation3d. I'm comparing
+  the two to see how far they've diverged. · summary
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ The toolbox copy on res-prob-sim is the latest simulator, since it has five
+  new modules and doubled files compared with the original 20 November resim.
+  I'm listing the project scripts that drove the rounds next. · summary
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ The resim package holds the shared machinery, and the 42 project scripts are
+  thin wrappers around it. I'm now checking whether resim depends on anything
+  else in the toolbox or has picked up field-specific names. · summary
+
+  Ran 5 shell commands (ctrl+o to expand)
+
+❯ sorry, does simple_reservoir_sim a github repo?                               
+
+⏺ No, at least not locally: /Users/yohanesnuwara/Codes/simple_reservoir_sim has
+  no .git folder. I'll check whether a GitHub repo of that name exists anywhere
+  you have access to.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ No. simple_reservoir_sim is only a local folder, and none of your GitHub
+  accounts has a repo with that name:
+
+  - Locally: /Users/yohanesnuwara/Codes/simple_reservoir_sim has no git history
+    at all. It's a plain copy of resim from 20 November.
+  - On GitHub: I checked both of your accounts (yohanes-dayzero, yohanesnuwara)
+    and the dayzeroengineering org. None has that name.
+  - The one name match is pieter124/simple_reservoir_sim. It's a public repo
+    owned by someone else, created 1 October, with just a README and one
+    simulator.py. You only have read access, so it can't be the target. If
+    that's a colleague's repo you meant, tell me.
+
+  What I found so far, for deciding where the archive should go:
+  - The latest simulator is the toolbox copy,
+    engineering_toolbox/process/reservoir/simulation3d/ on branch res-prob-sim.
+    It holds the simulator, ES-MDA history matching, the P90/P50/P10 forecast,
+    case overlays, diagnose, blind test and wellhead pressure, with 24 test
+    files. It depends only on numpy, scipy, pandas, matplotlib and PyYAML, and
+    contains no field names.
+  - res-prob-sim isn't on main yet. It's 79 commits ahead of main, and one of
+    those commits (the UniSim lumping) hasn't been pushed. Open PR #28 from this
+    branch targets engineering-toolbox-package, not main.
+  - The 42 project scripts in projects/aerfugl/scripts/ are thin wrappers around
+    resim plus field-specific builders: static versions, PVT and seismic
+    digitising. They name the field and read licence data, so they can't go into
+    the toolbox or any shared repo.
+
+  Choose where the archive should go:
+  1. Refresh the local simple_reservoir_sim folder with the latest resim, its
+     tests and examples, and make it a git repo. No GitHub until you say so.
+  2. Add only the simulator to main through a new branch and pull request,
+     leaving the rest of res-prob-sim behind.
+  3. Both.
+
+  The project scripts can go into the local folder as a separate archive. Should
+  they be included?
+
+✻ Cooked for 28s · done Saturday 5:25 PM
+
+❯ its ok then just copy over the files in the                                   
+
+⏺ Your message was cut off after "in the". I'm reading it as: copy the files
+  into the local simple_reservoir_sim folder, the option we were just
+  discussing. Nothing goes to GitHub or main.
+
+  To avoid missing anything I'll copy:
+  - The simulator: the whole latest resim as committed, with its tests, examples
+    and README.
+  - The project scripts: all 42 of them, including the round, diagnose and
+    blind-test wrappers, in their own subfolder. That subfolder gets a
+    confidentiality note and a .gitignore entry, so it can't be pushed by
+    accident if the folder ever becomes a repo.
+
+  First I'll back up the current 20 November copy, since it gets overwritten.
+
+❯ that repo, then u can zip it in Downloads folder                              
+
+⏺ I'll copy everything into simple_reservoir_sim, then zip that folder into
+  Downloads. First, the backup of the old copy:
+
+  Ran 1 shell command (ctrl+o to expand)
+⏺ Backup saved:
+  /Users/yohanesnuwara/Codes/simple_reservoir_sim_backup_2026-11-20.zip (115
+  files). Next I'll copy the latest committed simulator over the old copy, then
+  the project scripts.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The simulator matches the toolbox exactly, apart from one folder:
+  examples/oil_reservoir/results_base_case/5_history_match. I'll check whether
+  that's committed output or a leftover local run.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ It's an empty folder, so nothing is missing from the simulator. Before copying
+  the project scripts I'll check for Python scripts outside
+  projects/aerfugl/scripts/.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I'm setting aside the four files that are mine besides the 43 in scripts/,
+  leaving out the raw/Aerfugl_PVT_v2 package since we were handed it, and
+  checking whether the two share copies differ from their originals. · summary
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The two share copies differ from the originals, because they were adapted for
+  the share package, so I'll keep both versions. Copying the project scripts in
+  now:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now the notes: a confidentiality README for the field scripts, a .gitignore
+  that keeps them out of any future repo, and an ARCHIVE.md saying what's where.
+
+⏺ Write(~/Codes/simple_reservoir_sim/field_scripts/aerfugl/README.md)
+  ⎿  Wrote 48 lines to
+     ~/Codes/simple_reservoir_sim/field_scripts/aerfugl/README.md
+       1 # Field scripts: Ærfugl Lysing history match (CONFIDENTIAL)
+       2 
+       3 These scripts name the field and read licence-confidential data.
+          Do not push them to a shared or public repository,
+       4 and check the licence cover before sending them to anyone. `.git
+         ignore` at the top of this folder keeps `field_scripts/`
+       5 out of git.
+       6 
+       7 Copied on 2026-12-05 from `engineering-toolbox/projects/aerfugl/
+         ` (git-ignored there). The scripts are unchanged, so they
+     … +41 lines (ctrl+o to expand)
+
+⏺ Write(~/Codes/simple_reservoir_sim/.gitignore)
+  ⎿  Wrote 7 lines to ~/Codes/simple_reservoir_sim/.gitignore
+      1 # Field scripts name a licensed field and read confidential data:
+         never commit them.
+      2 field_scripts/
+      3 
+      4 __pycache__/
+      5 .pytest_cache/
+      6 *.pyc
+      7 .DS_Store
+
+⏺ The README says v10 and v11 come from options in build_static_v9.py. I haven't
+  verified that yet, so I'll check it, along with the other docstring claims.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ build_static_v9.py writes v10 when given the argument v10. I still need to
+  find what writes v11.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ v11 was made by hand from v10 (one value changed: M01's gauge depth), not by a
+  script. I'll correct that line.
+
+⏺ Update(~/Codes/simple_reservoir_sim/field_scripts/aerfugl/README.md)
+  ⎿  Added 2 lines, removed 2 lines
+      35  The ES-MDA ensemble, the P90/P50/P10 forecast and the history-m
+          atch loop themselves are in resim
+      36  (`resim/esmda.py`, `resim/workflow.py`), run as `python run.py
+          workflow model/<round>/config.yaml`.
+      37 
+      38 -Static model versions: `build_structure.py` (v1), `build_static
+         -_v2.py` … `build_static_v9.py` (v10 and v11 are written by     
+      39 -`build_static_v9.py` options, see its docstring), `contacts.py`
+         -, `seismic_maps.py`, `build_scenario_c_streak.py`,             
+      38 +Static model versions: `build_structure.py` (v1), `build_static
+         +_v2.py` … `build_static_v9.py` (`build_static_v9.py v10` writes
+         + v10;                                                          
+      39 +v11 was made by hand from v10, one value: M01's gauge depth in 
+         +completions.json, see static/v11/MANIFEST.json), `contacts.py`,
+         + `seismic_maps.py`, `build_scenario_c_streak.py`,              
+      40  `sector_nord.py`, `utm.py`.
+      41 
+      42  Wells and history: `build_well_data.py`, `build_production.py`,
+           `well_events.py`, `build_pressure_points.py`,
+
+⏺ Write(~/Codes/simple_reservoir_sim/ARCHIVE.md)
+  ⎿  Wrote 18 lines to ~/Codes/simple_reservoir_sim/ARCHIVE.md
+       1 # Archive note (2026-12-05)
+       2 
+       3 This folder is the latest resim, copied from the engineering too
+         lbox: branch `res-prob-sim`, commit `acdf7af9`, path
+       4 `engineering_toolbox/process/reservoir/simulation3d/`. The simul
+         ator, its tests and examples are file-for-file the same
+       5 as that commit (exported with `git archive`). The previous copy
+         of this folder (20 Nov 2026) is in
+       6 `../simple_reservoir_sim_backup_2026-11-20.zip`.
+       7 
+     … +11 lines (ctrl+o to expand)
+
+⏺ Now I'll run the simulator's test suite inside the copied folder, to confirm
+  it works on its own outside the toolbox.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ All 77 tests pass in the copied folder, the same count as in the toolbox. Now
+  the zip in Downloads:
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ The zip has 220 files. One detail in ARCHIVE.md is ambiguous: tests/ holds 24
+  test files plus conftest.py, not 24 files in all. I'll fix the line and
+  refresh that file in the zip.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ I've updated the local simple_reservoir_sim folder to the latest simulator and
+  zipped it into Downloads:
+  /Users/yohanesnuwara/Downloads/simple_reservoir_sim_2026-12-05.zip (4.3 MB,
+  220 files). All 77 simulator tests pass when run from the copied folder, the
+  same as in the toolbox.
+
+  What's in it
+  - The simulator, file for file: exported from the toolbox (branch
+    res-prob-sim, commit acdf7af9), so it matches the committed simulation3d
+    exactly. That covers:
+    - the simulator itself;
+    - ES-MDA history matching and the P90/P50/P10 forecast;
+    - case overlays, the history-match diagnosis and the blind test;
+    - the gas-condensate PVT check and the wellhead pressure estimate;
+    - 24 test files, the examples and the README.
+  - All the Ærfugl scripts I wrote, in field_scripts/aerfugl/:
+    - all 43 files from projects/aerfugl/scripts/ (round setup, runs, diagnosis,
+      blind test, static versions v1–v10, PVT, results pages);
+    - the scenario D feasibility sweep and the scenario F aquifer test, which
+      sat outside that folder;
+    - the two scripts adapted for the hm19 share package.
+  - Two notes: ARCHIVE.md says what's where, and field_scripts/aerfugl/README.md
+    lists each script by job.
+
+  Left out on purpose
+  - The field data and model rounds (deliveries, static versions, configs,
+    results). Those are data, not scripts.
+  - raw/Aerfugl_PVT_v2. That's the SRK package you delivered to us, not
+    something I wrote.
+  - Two toolbox areas some field scripts still need: the PVT/EOS scripts import
+    its fluid modules and unisim_components.py imports its UniSim lumping. The
+    simulator itself needs only numpy, scipy, pandas, matplotlib and PyYAML.
+
+  Things to know
+  - Backup: the folder's old 20 November copy was overwritten. It's saved as
+    /Users/yohanesnuwara/Codes/simple_reservoir_sim_backup_2026-11-20.zip.
+  - Confidential scripts: the field scripts name the field and point at licence
+    data. The zip includes them, so check Erik's licence cover before you send
+    it to anyone. I added a .gitignore that excludes field_scripts/, so they
+    stay out if you ever make this folder a git repo.
+  - Running the field scripts: they're copied unchanged, so they only run from
+    their original place in the toolbox project.
+  - Nothing pushed: no commit and no GitHub. One commit on res-prob-sim, the
+    UniSim lumping, is still only on this machine.
+
+✻ Brewed for 2m 12s · done Saturday 5:28 PM
+
+※ recap: You asked for the latest reservoir simulator and all the history-match scripts to be archived, and that's done: `simple_reservoir_sim` is updated and zipped to Downloads, with all 77 tests passing. Next, check Erik's licence cover before sharing it, since it includes the confidential field scripts. (turn off recaps in /config)
+  ⎿  Read ../simple_reservoir_sim/ARCHIVE.md (18 lines)
+  ⎿  Read ../simple_reservoir_sim/field_scripts/aerfugl/README.md (48 lines)
+  ⎿  Read ../simple_reservoir_sim/.gitignore (7 lines)
+  ⎿  Referenced file projects/aerfugl/pages/hm_story/index.html
+⏺ Compacted while idle, before the prompt cache expired · turn off with 
+  "idleCompaction": false in settings.json
+
+❯ /resume 
+  ⎿  Resume cancelled

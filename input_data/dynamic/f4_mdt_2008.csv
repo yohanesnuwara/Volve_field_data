@@ -1,0 +1,19 @@
+# 15/9-F-4 MDT formation pressures, 27 Feb 2008 (15_9_F_4_MDT_pressure_run_1B.xls); depths m, TVD below MSL
+test,formation,md,tvdss,pressure_bar,mobility_md_cp,comment
+1A,Heather,3245.5,2928.7,332.75,6.8,"Good test, from WL run 1A"
+1B,Hugin,3252,2932.7999999999997,318.74,121.7,Good test
+2B,Hugin,3270,2944.1,319.53,212.2,Good test
+3B,Hugin,3282,2951.4,319.99,227.8,Good test
+4B,Hugin,3295,2959.2999999999997,320.11,1152.2,Good test
+5B,Hugin,3309,2967.6,320.69,595.2,Good test
+6B,Hugin,3324,2976.4,321.33,59.2,Good test
+7B,Hugin,3340,2985.6,321.97,1174.7,Good test
+8B,Hugin,3366,3000.4,323.03,756.6,Good test
+9B,Hugin,3382,3009.6,323.84,149,Good test
+10B,Hugin,3395,3017,324.48,251.1,Good test
+11B,Hugin,3402.5,3021.2999999999997,324.77,73.1,Good test
+12B,Hugin,3410,3026.1,325.63,11.8,Good test
+13B,Hugin,3415,3029.1,325.94,14,Good test
+14B,Hugin,3417.5,3029.7999999999997,326.05,27.8,Good test
+15,SAMPLE,3417.5,3029.7999999999997,326.08,16,"Good test, water Sample #1"
+16,SAMPLE,3412.5,3027.6,325.51,22.1,"Good test, pump burned out on water Sample #2"
